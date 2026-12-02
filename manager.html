@@ -231,19 +231,23 @@ function mergeCatalog(online,offline){
   rewards:mergeRewards(online.rewards,offline.rewards),
   revision:Math.max(Date.now(),Number(online.revision)||0,Number(offline.revision)||0)};
 }
-let catalogSync=null;
+let catalogSync=null,catalogSyncQueued=false;
 async function syncCatalog(){
  if(!cloud||!uid)return;
- if(catalogSync)return catalogSync;
+ if(catalogSync){catalogSyncQueued=true;return catalogSync;}
  catalogSync=(async()=>{
-  const snapshot=copyData(state);
-  const next=await fs.runTransaction(fs.getFirestore(),async tx=>{
-   const ref=fs.doc(fs.getFirestore(),"families",uid),doc=await tx.get(ref);
-   const merged=mergeCatalog(doc.data()?.catalogV2,snapshot);
-   tx.set(ref,{catalogV2:merged},{merge:true});
-   return merged;
-  });
-  state=next;saveLocal();
+  do{
+   catalogSyncQueued=false;
+   const snapshot=copyData(state);
+   const next=await fs.runTransaction(fs.getFirestore(),async tx=>{
+    const ref=fs.doc(fs.getFirestore(),"families",uid),doc=await tx.get(ref);
+    const merged=mergeCatalog(doc.data()?.catalogV2,snapshot);
+    tx.set(ref,{catalogV2:merged},{merge:true});
+    return merged;
+   });
+   // 通信中に端末で新しい回答があっても、同期結果で消さない
+   state=mergeCatalog(next,state);saveLocal();
+  }while(catalogSyncQueued);
   status.textContent="☁ 家族同期済み";
  })().catch(e=>{console.error("家族同期",e);status.textContent="⚠ 同期失敗：端末の記録は保存済み";}).finally(()=>{catalogSync=null});
  return catalogSync;
@@ -461,7 +465,8 @@ homeHeader.addEventListener("click",goHomeFromHeader);
 homeHeader.addEventListener("keydown",e=>{
  if(e.key==="Enter"||e.key===" "){e.preventDefault();goHomeFromHeader();}
 });
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&uid)reviewRefresh()});
-window.addEventListener("focus",()=>{if(uid)reviewRefresh()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&uid){syncCatalog();reviewRefresh();}});
+window.addEventListener("focus",()=>{if(uid){syncCatalog();reviewRefresh();}});
+window.addEventListener("online",()=>{if(uid){syncCatalog();reviewFlush();}});
 initialize();
 </script></body></html>
