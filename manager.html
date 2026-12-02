@@ -1,5 +1,5 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>学習ホーム・問題管理</title><style>
-*{box-sizing:border-box}body{margin:0;background:#f0f5f8;color:#19334a;font:16px -apple-system,BlinkMacSystemFont,"Yu Gothic",sans-serif}main{max-width:720px;margin:auto;padding:16px}header{background:#123a55;color:white;padding:23px;border-radius:18px}h1{margin:5px 0;font-size:24px}h2{font-size:20px}.panel{background:white;padding:20px;border-radius:17px;margin:15px 0;box-shadow:0 2px 12px #173d5511}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}button{cursor:pointer;font:inherit}.tile,.btn{border:0;border-radius:12px;padding:14px;width:100%;text-align:left;margin:5px 0}.tile{background:#eaf2f7;color:#183f58;font-weight:bold;min-height:82px}.btn{background:#087b86;color:white;text-align:center;font-weight:bold}.alt{background:#e8f0f4;color:#173e54}.danger{background:#a63d43}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.inline{width:auto;min-height:0;padding:9px 13px}.item{border-bottom:1px solid #e3edf2;padding:12px 0}label{display:block;margin:12px 0;font-weight:600}input,textarea,select{display:block;width:100%;font:inherit;border:1px solid #bccfda;border-radius:10px;padding:12px;margin:6px 0}input[type=radio]{display:inline;width:auto}.muted{font-size:13px;color:#647b8b}.opt{width:100%;background:#fff;padding:15px;border:2px solid #d3e2e8;text-align:left;border-radius:10px;margin:7px 0}.chosen{border-color:#178da1;background:#e4f7fa}.right{color:#147c51}.wrong{color:#b33c3c}.hidden{display:none}.tag{font-size:12px;border-radius:20px;padding:6px 10px;background:#e4f2eb}img.figure{display:block;max-width:100%;max-height:280px;margin:10px auto}a{color:#04748b}#status{font-size:12px}button:focus-visible,input:focus-visible{outline:3px solid orange}.train-track{background:linear-gradient(#c7edff 0 65%,#abd49f 65%);border-radius:14px;text-align:center;padding:38px 4px;font-size:24px;white-space:nowrap;overflow:hidden}.train-move{display:inline-block;animation:trainGo 2.6s ease-out both}@keyframes trainGo{from{transform:translateX(-120%)}to{transform:translateX(0)}}@media(prefers-reduced-motion:reduce){.train-move{animation:none}}.station-badge{display:inline-block;background:#e1f5e4;padding:8px 13px;border-radius:30px;margin:5px}</style></head><body><main><header><small>予習シリーズ・家族の学習アプリ</small><h1>📚 学習ホーム・問題管理</h1><div id="status">接続準備中</div></header><div id="view"></div><p class="muted">問題の編集は同じ家族アカウントの全員が利用できます。</p></main><script src="questions.js"></script><script src="firebase-config.js"></script><script type="module">
+*{box-sizing:border-box}body{margin:0;background:#f0f5f8;color:#19334a;font:16px -apple-system,BlinkMacSystemFont,"Yu Gothic",sans-serif}main{max-width:720px;margin:auto;padding:16px}header{background:#123a55;color:white;padding:23px;border-radius:18px}h1{margin:5px 0;font-size:24px}h2{font-size:20px}.panel{background:white;padding:20px;border-radius:17px;margin:15px 0;box-shadow:0 2px 12px #173d5511}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}button{cursor:pointer;font:inherit}.tile,.btn{border:0;border-radius:12px;padding:14px;width:100%;text-align:left;margin:5px 0}.tile{background:#eaf2f7;color:#183f58;font-weight:bold;min-height:82px}.btn{background:#087b86;color:white;text-align:center;font-weight:bold}.alt{background:#e8f0f4;color:#173e54}.danger{background:#a63d43}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.inline{width:auto;min-height:0;padding:9px 13px}.item{border-bottom:1px solid #e3edf2;padding:12px 0}label{display:block;margin:12px 0;font-weight:600}input,textarea,select{display:block;width:100%;font:inherit;border:1px solid #bccfda;border-radius:10px;padding:12px;margin:6px 0}input[type=radio]{display:inline;width:auto}.muted{font-size:13px;color:#647b8b}.opt{width:100%;background:#fff;padding:15px;border:2px solid #d3e2e8;text-align:left;border-radius:10px;margin:7px 0}.chosen{border-color:#178da1;background:#e4f7fa}.right{color:#147c51}.wrong{color:#b33c3c}.hidden{display:none}.tag{font-size:12px;border-radius:20px;padding:6px 10px;background:#e4f2eb}img.figure{display:block;max-width:100%;max-height:280px;margin:10px auto}a{color:#04748b}#status{font-size:12px}button:focus-visible,input:focus-visible{outline:3px solid orange}.train-track{background:linear-gradient(#c7edff 0 65%,#abd49f 65%);border-radius:14px;text-align:center;padding:38px 4px;font-size:24px;white-space:nowrap;overflow:hidden}.train-move{display:inline-block;animation:trainGo 2.6s ease-out both}@keyframes trainGo{from{transform:translateX(-120%)}to{transform:translateX(0)}}@media(prefers-reduced-motion:reduce){.train-move{animation:none}}.station-badge{display:inline-block;background:#e1f5e4;padding:8px 13px;border-radius:30px;margin:5px}.rail-scroll{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:14px;margin:15px 0}.rail-scroll svg{width:970px;min-width:970px;height:163px;display:block}.journey-detail{background:#e9f5ee;padding:15px;border-radius:13px;margin:12px 0}.journey-detail p{margin:8px 0}.journey-progress{height:12px;background:#e2e9ef;border-radius:10px;overflow:hidden}.journey-progress>div{height:100%;background:#168c7c}.journey-complete{background:#e4f7df;color:#205b31;font-weight:bold;padding:14px;border-radius:13px}.station-list{border:1px solid #dbe7eb;border-radius:12px;overflow:hidden}.station-row{display:flex;align-items:center;gap:11px;padding:12px;border-bottom:1px solid #deeaee}.station-row:last-child{border-bottom:0}.station-row>span:nth-child(2){flex:1}.station-row small{display:block;color:#597284;font-size:12px;margin-top:3px}.station-row.locked{opacity:.6}.journey-arrival{display:flex;align-items:center;justify-content:center;gap:16px;background:#dff4eb;padding:18px;border-radius:12px;font-size:18px}.journey-arrival .train-move{font-size:38px}</style></head><body><main><header><small>予習シリーズ・家族の学習アプリ</small><h1>📚 学習ホーム・問題管理</h1><div id="status">接続準備中</div></header><div id="view"></div><p class="muted">問題の編集は同じ家族アカウントの全員が利用できます。</p></main><script src="questions.js"></script><script src="firebase-config.js"></script><script type="module">
 const subjects={science:"🧪 理科",social:"🌏 社会",kanji:"✏️ 漢字",vocab:"📖 語彙"};
 const KEY="mononome-manager-v1",unit0="science-g4-13";
 const el=document.getElementById("view"),status=document.getElementById("status");
@@ -10,10 +10,48 @@ let state;try{state=JSON.parse(localStorage.getItem(KEY))||base()}catch{state=ba
 if(!Array.isArray(state.units))state=base();
 let page="home",subject="science",unitId=unit0,editId=null,draft=null,idx=0,quiz=[],selection=null,answered=false,mode="all",threshold=1,sessionWrong=[];
 let au=null,fs=null,uid=null,cloud=false,busy=false,sessionCounted=false;
-const stations=["はじまり駅","さくら駅","トンネル駅","海の見える駅","山の駅","お城駅","新幹線駅","星空駅","夢の駅"];
+const stations=[
+{name:"横浜",pref:"神奈川県",line:"JR東海道線",info:"東海道鉄道旅の出発駅！"},
+{name:"小田原",pref:"神奈川県",line:"JR東海道線",info:"小田原城が有名な城下町。"},
+{name:"熱海",pref:"静岡県",line:"JR東海道線",info:"海と温泉で知られる街。"},
+{name:"三島",pref:"静岡県",line:"JR東海道線→東海道新幹線",info:"ここから新幹線の旅が始まる！"},
+{name:"静岡",pref:"静岡県",line:"東海道新幹線",info:"お茶の産地として有名。"},
+{name:"浜松",pref:"静岡県",line:"東海道新幹線",info:"浜名湖に近い駅。"},
+{name:"名古屋",pref:"愛知県",line:"東海道新幹線",info:"愛知県の大きなターミナル。"},
+{name:"京都",pref:"京都府",line:"東海道新幹線",info:"歴史あるお寺や神社が多い街。"},
+{name:"新大阪",pref:"大阪府",line:"東海道新幹線",info:"東海道編のゴール！"}
+];
 const reward=()=>state.rewards||(state.rewards={completedTests:0});
-const currentStation=()=>stations[Math.min(stations.length-1,Math.floor((reward().completedTests||0)/5))];
-const rewardPanel=()=>'<div class="panel"><h2>🚂 あきとの電車旅</h2><div class="train-track">🚂🚃🚃 ━━━━━ 🚉</div><p><b>現在地：</b>'+escape(currentStation())+'</p><p>テスト完走 '+reward().completedTests+'回 ／ 次の駅まで あと '+(5-reward().completedTests%5)+'回</p>'+button("電車旅を見る","journey","alt")+'</div>';
+const journeysCompleted=()=>Math.max(0,Math.floor(Number(reward().completedTests)||0));
+const stationIndex=()=>Math.min(stations.length-1,Math.floor(journeysCompleted()/5));
+const currentStation=()=>stations[stationIndex()];
+const journeyDone=()=>stationIndex()===stations.length-1;
+const nextCount=()=>journeyDone()?0:5-journeysCompleted()%5;
+const railMap=()=>{
+ const current=stationIndex(),end=65+105*current;
+ const circles=stations.map((station,i)=>{
+  const x=65+i*105,active=i<=current;
+  return '<g><circle cx="'+x+'" cy="68" r="'+(i===current?13:10)+'" fill="'+(active?'#168c7c':'#ffffff')+'" stroke="'+(active?'#168c7c':'#8ea2ad')+'" stroke-width="3"/>'+
+  (active?'<text x="'+x+'" y="73" text-anchor="middle" font-size="15" fill="white">✓</text>':'')+
+  '<text x="'+x+'" y="106" text-anchor="middle" font-size="16" font-weight="'+(i===current?'bold':'normal')+'" fill="#1b3d4c">'+escape(station.name)+'</text>'+
+  '<text x="'+x+'" y="128" text-anchor="middle" font-size="12" fill="#506e7e">'+escape(station.pref)+'</text></g>';
+ }).join('');
+ return '<div class="rail-scroll" role="group" aria-label="東海道鉄道旅の路線図。現在地 '+escape(currentStation().name)+'駅">'+
+ '<svg viewBox="0 0 970 163" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="横浜から新大阪までの主要9駅の模式路線図">'+
+ '<rect x="0" y="0" width="970" height="163" rx="16" fill="#eaf6fb"/>'+
+ '<path d="M65 68 H905" stroke="#c5d3da" stroke-width="8" stroke-linecap="round"/>'+
+ '<path d="M65 68 H380" stroke="#f19b40" stroke-width="8" stroke-linecap="round" opacity=".55"/>'+
+ '<path d="M380 68 H905" stroke="#327fc5" stroke-width="8" stroke-linecap="round" opacity=".55"/>'+
+ '<path d="M65 68 H'+end+'" stroke="#168c7c" stroke-width="8" stroke-linecap="round"/>'+
+ circles+'<text x="'+end+'" y="42" text-anchor="middle" font-size="25">🚃</text>'+
+ '<text x="65" y="155" font-size="12" fill="#98621f">● 東海道線</text>'+
+ '<text x="380" y="155" font-size="12" fill="#266ba9">● 東海道新幹線（三島で乗り換え）</text>'+
+ '</svg></div>';
+};
+const rewardPanel=()=>'<div class="panel"><h2>🚄 あきとの東海道鉄道旅</h2>'+railMap()+
+ '<p><b>現在地：</b>'+escape(currentStation().name)+'駅（'+escape(currentStation().pref)+'）</p>'+
+ '<p class="muted">'+(journeyDone()?'🎉 東海道編クリア！':('次は '+escape(stations[stationIndex()+1].name)+'駅 ／ あと '+nextCount()+'回で到着'))+
+ '　｜ テスト完走 '+journeysCompleted()+'回</p>'+button("🗺 東海道の路線図を見る","journey","alt")+'</div>';
 const current=()=>state.units.find(u=>u.id===unitId);
 const prog=()=>state.progress[unitId]||(state.progress[unitId]={attempts:{},mistakes:{},correct:{},position:0,history:[]});
 const saveLocal=()=>localStorage.setItem(KEY,JSON.stringify(state));
@@ -22,8 +60,20 @@ const button=(s,a,cl="")=>'<button class="btn '+cl+'" data-a="'+a+'">'+escape(s)
 const back=(s="home")=>button("← 戻る",s,"alt");
 function draw(){let h="",u=current(),p=u?prog():null,Q=u?.questions||[];
 if(page==="home"){h='<div class="panel"><h2>科目を選ぶ</h2><div class="grid">'+Object.entries(subjects).map(([key,label])=>'<button class="tile" data-subject="'+key+'">'+label+'<div class="muted">単元一覧へ</div></button>').join("")+'</div></div>'+rewardPanel()+'<div class="panel">'+button("⚙ 問題・単元の管理","manage")+button("☁ ログイン・同期設定","login","alt")+button("従来の物の燃え方アプリへ","legacy","alt")+'</div>'}
-else if(page==="journey"){const n=reward().completedTests;h='<div class="panel">'+back()+'<h2>🚂 あきとの電車旅</h2><p>テストを5回最後まで解くごとに、次の駅へ進みます。</p><div class="train-track">🚂🚃🚃 ━━━ 🚉</div><p><b>現在地：</b>'+escape(currentStation())+'</p><p>これまでの完走：'+n+'回 ／ 次の駅まであと '+(5-n%5)+'回</p>'+stations.map((v,i)=>'<span class="station-badge">'+(i<=Math.floor(n/5)?'✅ ':'🔒 ')+escape(v)+'</span>').join('')+'</div>'}
-else if(page==="reward"){const n=reward().completedTests;h='<div class="panel">'+back()+'<h2>🎉 5回達成！</h2><p>あきとの電車が次の駅に到着したよ！</p><div class="train-track"><span class="train-move">🚂🚃🚃</span> ━ 🚉</div><h2>到着！ '+escape(currentStation())+'</h2><p>テストを合計'+n+'回 完走！</p>'+button("旅の記録を見る","journey")+button("ホームへ","home","alt")+'</div>'}
+else if(page==="journey"){const n=journeysCompleted(),i=stationIndex(),stop=currentStation();h='<div class="panel">'+back()+
+'<h2>🚄 あきとの東海道鉄道旅</h2><p>横浜から新大阪へ。テストを5回完走するたびに次の駅に進みます。</p>'+
+railMap()+'<div class="journey-detail"><strong>🚉 '+escape(stop.name)+'駅に到着！</strong><p>'+escape(stop.pref)+' ／ '+escape(stop.line)+'</p><p>'+escape(stop.info)+'</p></div>'+
+'<p><b>テスト完走：</b>'+n+'回</p>'+
+(journeyDone()?'<p class="journey-complete">🏁 東海道編クリア！ おめでとう！</p>':
+'<p>次の駅：<b>'+escape(stations[i+1].name)+'</b> ／ 到着まであと <b>'+nextCount()+'</b>回</p><div class="journey-progress"><div style="width:'+((n%5)*20)+'%"></div></div>')+
+'<h3>旅の足あと</h3><div class="station-list">'+stations.map((st,k)=>'<div class="station-row '+(k<=i?'arrived':'locked')+'"><span>'+(k<=i?'✅':'🔒')+'</span><span><strong>'+escape(st.name)+'駅</strong><small>'+escape(st.pref)+' · '+escape(st.line)+'</small></span><span class="muted">'+(k<=i?(k===0?'出発':'到着'):'未到着')+'</span></div>').join('')+'</div>'+
+'<p class="muted">路線図は主要駅を抜粋した模式図です。実際の駅間距離や列車の停車駅を正確に表すものではありません。</p></div>'}
+else if(page==="reward"){const n=journeysCompleted();h='<div class="panel">'+back()+
+'<h2>🎉 新しい駅に到着！</h2><p>あきとの電車が東海道を進んだよ！</p>'+
+railMap()+'<div class="journey-arrival"><span class="train-move">🚃</span><strong>🚉 '+escape(currentStation().name)+'駅に到着！</strong></div>'+
+'<p>'+escape(currentStation().info)+'</p><p>テスト完走 '+n+'回</p>'+
+(journeyDone()?'<p class="journey-complete">🏁 東海道編、全駅到着！</p>':'')+
+button("旅の記録を見る","journey")+button("ホームへ","home","alt")+'</div>'}
 else if(page==="units"){h='<div class="panel">'+back()+'<h2>'+escape(subjects[subject])+'</h2>'+state.units.filter(x=>x.subject===subject).map(x=>'<button class="tile" data-unit="'+escape(x.id)+'">'+escape(x.title)+'<div class="muted">'+escape(x.grade)+' ／ '+x.questions.length+'問</div></button>').join("")+button("＋ 新しい単元","newunit","alt")+'</div>'}
 else if(page==="unit"){h='<div class="panel">'+back("units")+'<h2>'+escape(u.title)+'</h2><p class="muted">'+escape(u.grade)+'　'+Q.length+'問 ／ 進捗 '+p.position+'問</p>'+button("▶ テストを始める（問題数を選択）","testsetup")+button("↻ 間違えた問題の復習","review","alt")+button("▥ 学習記録","stats","alt")+button("✎ 問題を編集する","questions","alt")+'</div>'}
 else if(page==="testsetup"){h='<div class="panel">'+back("unit")+'<h2>📝 テストの問題数を選ぼう</h2><p class="muted">'+escape(u.title)+' ／ 登録済み '+Q.length+'問</p><div class="grid">'+[10,20,30].map(count=>'<button class="tile" data-test-length="'+count+'" '+(Q.length<count?'disabled':'')+'>'+count+'問<span class="muted" style="display:block;margin-top:8px">'+(Q.length<count?'問題が足りません':'ランダムに出題')+'</span></button>').join('')+'</div><p class="muted">正解・不正解を記録します。選んだ問題を最後まで解くと、電車旅のテスト完走が1回増えます。</p>'+(Q.length<10?'<p class="wrong">この単元はまだ10問未満です。10問以上登録するとテストできます。</p>':'')+'</div>'}
@@ -52,7 +102,7 @@ else if(a==="testsetup"){page="testsetup"}
 else if(a.startsWith("startlength:")){const count=Number(a.split(":")[1]);if(![10,20,30].includes(count)||Q.length<count)return alert("必要な問題数が登録されていません");const shuffled=Q.map((_,i)=>i);for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]]}begin(shuffled.slice(0,count),"all");return}
 else if(a==="startreview"){begin(Q.map((_,i)=>i).filter(i=>(p.mistakes[i]||0)>=threshold),"review");return}
 else if(a==="check"){if(selection===null)return alert("選択肢を選んでください");if(answered)return;answered=true;let n=quiz[idx],ok=selection===Number(Q[n].answer);p.attempts[n]=(p.attempts[n]||0)+1;if(ok)p.correct[n]=(p.correct[n]||0)+1;else{p.mistakes[n]=(p.mistakes[n]||0)+1;sessionWrong.push(n)}p.history.push({n,questionId:Q[n].id,choice:selection,ok,date:new Date().toISOString()});if(mode==="all")p.position=Math.max(p.position,n+1);await save()}
-else if(a==="next"){idx++;selection=null;answered=false;if(idx>=quiz.length){if(mode==="all"&&!sessionCounted){sessionCounted=true;reward().completedTests++;await save();page=reward().completedTests%5===0?"reward":"finish"}else page="finish"}else page="quiz"}
+else if(a==="next"){idx++;selection=null;answered=false;if(idx>=quiz.length){if(mode==="all"&&!sessionCounted){sessionCounted=true;reward().completedTests++;await save();page=reward().completedTests%5===0&&reward().completedTests<=40?"reward":"finish"}else page="finish"}else page="quiz"}
 else if(a==="sessionreview"){begin([...new Set(sessionWrong)],"review");return}
 else if(a==="resetprogress"){if(!cloud||!uid)return alert("全端末の記録を確実に消すため、家族アカウントでログインしてから行ってください。");if(!confirm("【確認1/2】新旧アプリの全単元の学習履歴を削除します。問題・単元は残します。続けますか？"))return;if(prompt("【確認2/2】削除するには「初期化」と入力してください")!=="初期化")return;const old=JSON.parse(localStorage.getItem("mononome-v1")||"{}");const resetOld={...old,attempts:{},mistakes:{},correct:{},position:0,history:[],updatedAt:Date.now()};const prevProgress=state.progress;state.progress={};state.revision=Date.now();try{await fs.setDoc(fs.doc(fs.getFirestore(),"families",uid),{catalogV2:state,attempts:{},mistakes:{},correct:{},position:0,history:[],updatedAt:resetOld.updatedAt},{merge:true});localStorage.setItem("mononome-v1",JSON.stringify(resetOld));saveLocal();alert("新旧アプリの学習履歴を初期化しました。問題はそのまま残ります。");page="manage"}catch(e){state.progress=prevProgress;alert("クラウド初期化に失敗したため、履歴を削除していません。："+e.message)}}
 else if(a==="backup"){const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),link=document.createElement("a");link.href=url;link.download="学習アプリ_バックアップ.json";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
