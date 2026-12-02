@@ -34,11 +34,12 @@ function apply(data,unitId,questionId,ok,kind,day=dateJST()){
  const d=normalize(data),k=key(unitId,questionId),item=nextItem(d.items[k],ok,kind,day);
  if(item)d.items[k]=item;return d;
 }
-function migrate(state,day=dateJST()){
+function migrate(state,day=dateJST(),excludedIds=new Set()){
  const d=blank();
  for(const u of state?.units||[]){
   const records=(state?.progress?.[u.id]?.history||[]).slice().sort((a,b)=>String(a.date||"").localeCompare(String(b.date||"")));
   for(const h of records){
+   if(excludedIds.has(h.reviewEventId))continue;
    const q=h.questionId?u.questions.find(x=>x.id===h.questionId):u.questions[Number(h.n)];
    if(!q)continue;
    const date=dateJST(h.date||day);
@@ -59,7 +60,7 @@ function due(data,state,day=dateJST()){
  return ret.sort((a,b)=>a.due.localeCompare(b.due)||b.wrong-a.wrong||a.stage-b.stage||a.unitTitle.localeCompare(b.unitTitle));
 }
 function stats(data,state,day=dateJST()){
- const d=normalize(data),all=Object.values(d.items);
+ const d=normalize(data),validKeys=new Set((state?.units||[]).flatMap(u=>(u.questions||[]).map(q=>key(u.id,q.id)))),all=Object.entries(d.items).filter(([k])=>validKeys.has(k)).map(([,v])=>v);
  const pending=due(d,state,day);
  const counts={science:0,social:0,kanji:0,vocab:0};
  for(const q of pending)counts[q.subject]=(counts[q.subject]||0)+1;
