@@ -212,8 +212,10 @@ function mergeRewards(online={},offline={}){
  const a=online.kansai||{},b=offline.kansai||{};
  const routeProgress={...a.progress};
  for(const [route,n] of Object.entries(b.progress||{}))routeProgress[route]=Math.max(Number(routeProgress[route])||0,Number(n)||0);
- return {...online,...offline,completedTests:baseline+ids.length,completionIds:ids,
-  kansai:(online.kansai||offline.kansai)?{...a,...b,selected:b.selected||a.selected||"kobe",progress:routeProgress}:undefined};
+ const merged={...online,...offline,completedTests:baseline+ids.length,completionIds:ids};
+ if(online.kansai||offline.kansai)merged.kansai={...a,...b,selected:b.selected||a.selected||"kobe",progress:routeProgress};
+ else delete merged.kansai;
+ return merged;
 }
 function mergeCatalog(online,offline){
  if(!online||!Array.isArray(online.units))return copyData(offline);
