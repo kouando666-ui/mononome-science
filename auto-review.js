@@ -19,7 +19,7 @@ const key=(unitId,questionId)=>encodeURIComponent(unitId)+"/"+encodeURIComponent
 const blank=()=>({version:1,items:{},completedSets:0,finishedSessions:[],appliedIds:[],resetAt:0,updatedAt:0});
 function normalize(data){
  if(!data||typeof data!=="object")return blank();
- return {version:1,items:data.items&&typeof data.items==="object"?data.items:{},completedSets:Math.max(0,Number(data.completedSets)||0),finishedSessions:Array.isArray(data.finishedSessions)?data.finishedSessions:[],appliedIds:Array.isArray(data.appliedIds)?data.appliedIds:[],resetAt:Number(data.resetAt)||0,updatedAt:Number(data.updatedAt)||0};
+ return {version:1,items:data.items&&typeof data.items==="object"?Object.fromEntries(Object.entries(data.items).filter(([,v])=>v&&typeof v==="object"&&typeof v.due==="string")):{},completedSets:Math.max(0,Number(data.completedSets)||0),finishedSessions:Array.isArray(data.finishedSessions)?data.finishedSessions:[],appliedIds:Array.isArray(data.appliedIds)?data.appliedIds:[],resetAt:Number(data.resetAt)||0,updatedAt:Number(data.updatedAt)||0};
 }
 function nextItem(prev,ok,kind,day){
  const before=prev&&typeof prev==="object"?prev:null;
@@ -44,7 +44,7 @@ function migrate(state,day=dateJST(),excludedIds=new Set()){
    if(!q)continue;
    const date=dateJST(h.date||day);
    const k=key(u.id,q.id),old=d.items[k];
-   if(h.ok===false || h.ok===true)d.items[k]=nextItem(old,!!h.ok,"manual",date)||old;
+   if(h.ok===false || h.ok===true){const updated=nextItem(old,!!h.ok,"manual",date);if(updated)d.items[k]=updated;}
   }
  }
  return d;
@@ -60,7 +60,7 @@ function due(data,state,day=dateJST()){
  return ret.sort((a,b)=>a.due.localeCompare(b.due)||b.wrong-a.wrong||a.stage-b.stage||a.unitTitle.localeCompare(b.unitTitle));
 }
 function stats(data,state,day=dateJST()){
- const d=normalize(data),validKeys=new Set((state?.units||[]).flatMap(u=>(u.questions||[]).map(q=>key(u.id,q.id)))),all=Object.entries(d.items).filter(([k])=>validKeys.has(k)).map(([,v])=>v);
+ const d=normalize(data),validKeys=new Set((state?.units||[]).flatMap(u=>(u.questions||[]).map(q=>key(u.id,q.id)))),all=Object.entries(d.items).filter(([k,v])=>validKeys.has(k)&&v&&typeof v==="object").map(([,v])=>v);
  const pending=due(d,state,day);
  const counts={science:0,social:0,kanji:0,vocab:0};
  for(const q of pending)counts[q.subject]=(counts[q.subject]||0)+1;
