@@ -173,7 +173,82 @@ function homeReview(){
  button("▶ 今日の復習を始める","autoReview")+button("📊 復習レポート","reviewReport","alt")+'</div>';
 }
 const saveLocal=()=>localStorage.setItem(KEY,JSON.stringify(state));
-async function save(){state.revision=Date.now();saveLocal();if(cloud&&uid){try{await fs.setDoc(fs.doc(fs.getFirestore(),"families",uid),{catalogV2:state},{merge:true});status.textContent="☁ 家族アカウント同期中"}catch(e){console.error(e);alert("クラウド保存に失敗しました。端末には保存済みです。")}}}
+// 家族同期：端末の全データをそのまま上書きせず、クラウドの最新データと統合する
+const copyData=x=>JSON.parse(JSON.stringify(x));
+const historyKey=h=>h.reviewEventId?"id:"+h.reviewEventId:
+ "old:"+[h.questionId??h.n,h.choice,h.ok,h.date||""].join("|");
+function mergeProgress(online={},offline={},units=[]){
+ const result={...online};
+ const indexMaps=new Map(units.map(u=>[u.id,new Map((u.questions||[]).map((q,i)=>[q.id,i]))]));
+ for(const unitId of new Set([...Object.keys(online||{}),...Object.keys(offline||{})])){
+  const a=online?.[unitId]||{},b=offline?.[unitId]||{};
+  const all=[...(a.history||[]),...(b.history||[])];
+  const unique=new Map();
+  for(const h of all){if(h&&typeof h==="object")unique.set(historyKey(h),h)}
+  const history=[...unique.values()].sort((x,y)=>String(x.date||"").localeCompare(String(y.date||"")));
+  const sums={attempts:{},mistakes:{},correct:{}},index=indexMaps.get(unitId);
+  for(const h of history){
+   const n=h.questionId&&index?.has(h.questionId)?index.get(h.questionId):Number(h.n);
+   if(!Number.isInteger(n)||n<0||h.questionId&&!index?.has(h.questionId))continue;
+   sums.attempts[n]=(sums.attempts[n]||0)+1;
+   if(h.ok===false)sums.mistakes[n]=(sums.mistakes[n]||0)+1;
+   if(h.ok===true)sums.correct[n]=(sums.correct[n]||0)+1;
+  }
+  const merged={history,position:Math.max(0,Number(a.position)||0,Number(b.position)||0)};
+  for(const field of ["attempts","mistakes","correct"]){
+   merged[field]={};
+   for(const key of new Set([...Object.keys(a[field]||{}),...Object.keys(b[field]||{}),...Object.keys(sums[field])])){
+    const value=Math.max(Number(a[field]?.[key])||0,Number(b[field]?.[key])||0,Number(sums[field][key])||0);
+    if(value>0)merged[field][key]=value;
+   }
+  }
+  result[unitId]={...a,...b,...merged};
+ }
+ return result;
+}
+function mergeRewards(online={},offline={}){
+ const ids=[...new Set([...(online.completionIds||[]),...(offline.completionIds||[])])];
+ const baseline=Math.max(0,(Number(online.completedTests)||0)-(online.completionIds||[]).length,(Number(offline.completedTests)||0)-(offline.completionIds||[]).length);
+ const a=online.kansai||{},b=offline.kansai||{};
+ const routeProgress={...a.progress};
+ for(const [route,n] of Object.entries(b.progress||{}))routeProgress[route]=Math.max(Number(routeProgress[route])||0,Number(n)||0);
+ return {...online,...offline,completedTests:baseline+ids.length,completionIds:ids,
+  kansai:(online.kansai||offline.kansai)?{...a,...b,selected:b.selected||a.selected||"kobe",progress:routeProgress}:undefined};
+}
+function mergeCatalog(online,offline){
+ if(!online||!Array.isArray(online.units))return copyData(offline);
+ const resetA=Number(online.progressResetAt)||0,resetB=Number(offline.progressResetAt)||0;
+ const units=new Map((online.units||[]).map(u=>[u.id,u]));
+ for(const local of offline.units||[]){
+  const remote=units.get(local.id);
+  if(!remote||Number(local.updatedAt||0)>Number(remote.updatedAt||0))units.set(local.id,local);
+ }
+ const unitList=[...units.values()];
+ const progress=resetA>resetB?copyData(online.progress||{}):resetB>resetA?copyData(offline.progress||{}):
+  mergeProgress(online.progress,offline.progress,unitList);
+ return {...online,...offline,units:unitList,progress,
+  progressResetAt:Math.max(resetA,resetB),
+  rewards:mergeRewards(online.rewards,offline.rewards),
+  revision:Math.max(Date.now(),Number(online.revision)||0,Number(offline.revision)||0)};
+}
+let catalogSync=null;
+async function syncCatalog(){
+ if(!cloud||!uid)return;
+ if(catalogSync)return catalogSync;
+ catalogSync=(async()=>{
+  const snapshot=copyData(state);
+  const next=await fs.runTransaction(fs.getFirestore(),async tx=>{
+   const ref=fs.doc(fs.getFirestore(),"families",uid),doc=await tx.get(ref);
+   const merged=mergeCatalog(doc.data()?.catalogV2,snapshot);
+   tx.set(ref,{catalogV2:merged},{merge:true});
+   return merged;
+  });
+  state=next;saveLocal();
+  status.textContent="☁ 家族同期済み";
+ })().catch(e=>{console.error("家族同期",e);status.textContent="⚠ 同期失敗：端末の記録は保存済み";}).finally(()=>{catalogSync=null});
+ return catalogSync;
+}
+async function save(){state.revision=Date.now();saveLocal();await syncCatalog()}
 const difficultyOf=(q,index,subject)=>{
  if(subject!=="science"&&subject!=="social")return null;
  if(["foundation","basic","thinking","application","standard","advanced"].includes(q.level)){
@@ -323,9 +398,9 @@ else if(a==="testsetup"){page="testsetup"}
 else if(a.startsWith("startlength:")){const count=Number(a.split(":")[1]);if(![10,20,30].includes(count)||Q.length<count)return alert("必要な問題数が登録されていません");begin(prioritizedTestIndices(Q,p,count),"all");return}
 else if(a==="startreview"){begin(Q.map((_,i)=>i).filter(i=>(p.mistakes[i]||0)>=threshold),"review");return}
 else if(a==="check"){if(selection===null)return alert("選択肢を選んでください");if(answered)return;const item=quiz[idx],qu=mode==="auto"?state.units.find(x=>x.id===item.unitId):u,questions=qu?.questions||[],n=mode==="auto"?questions.findIndex(x=>x.id===item.questionId):item,q=questions[n];if(!q)return alert("問題が見つかりません。");answered=true;const ok=selection===Number(q.answer),record=state.progress[qu.id]||(state.progress[qu.id]={attempts:{},mistakes:{},correct:{},position:0,history:[]});record.attempts[n]=(record.attempts[n]||0)+1;if(ok)record.correct[n]=(record.correct[n]||0)+1;else{record.mistakes[n]=(record.mistakes[n]||0)+1;if(mode==="auto"){if(!reviewRetried)reviewWrong.push(item)}else sessionWrong.push(n)}if(mode==="auto"&&!reviewRetried){reviewAnswered++;if(ok)reviewCorrect++}const reviewId=makeId();record.history.push({n,questionId:q.id,choice:selection,ok,date:new Date().toISOString(),reviewEventId:reviewId});if(mode==="all")record.position=Math.max(record.position,n+1);await reviewRecord({id:reviewId,type:"answer",unitId:qu.id,questionId:q.id,ok,kind:mode==="all"?"all":mode==="auto"?"auto":"manual"});await save()}
-else if(a==="next"){idx++;selection=null;answered=false;if(mode==="auto"){if(idx>=quiz.length){if(!reviewRetried&&reviewWrong.length){reviewRetried=true;quiz.push(...reviewWrong)}else{await reviewRecord({type:"complete",sessionId:reviewSessionId});page="autoDone"}}}else if(idx>=quiz.length){if(mode==="all"&&!sessionCounted){sessionCounted=true;reward().completedTests++;let arriveKansai=false;if(journeysCompleted()>40){const k=kansaiState(),id=kansaiRoute(k.selected).id;const max=(kansaiRoute(id).stops.length-1)*5;const before=kansaiTests(id);if(before<max){k.progress[id]=before+1;if(k.progress[id]%5===0){arriveKansai=true;arrivalKansaiId=id}}}await save();page=arriveKansai?"kansaiArrival":reward().completedTests%5===0&&reward().completedTests<=40?"reward":"finish"}else page="finish"}else page="quiz"}
+else if(a==="next"){idx++;selection=null;answered=false;if(mode==="auto"){if(idx>=quiz.length){if(!reviewRetried&&reviewWrong.length){reviewRetried=true;quiz.push(...reviewWrong)}else{await reviewRecord({type:"complete",sessionId:reviewSessionId});page="autoDone"}}}else if(idx>=quiz.length){if(mode==="all"&&!sessionCounted){sessionCounted=true;reward().completedTests++;(reward().completionIds||(reward().completionIds=[])).push(makeId());let arriveKansai=false;if(journeysCompleted()>40){const k=kansaiState(),id=kansaiRoute(k.selected).id;const max=(kansaiRoute(id).stops.length-1)*5;const before=kansaiTests(id);if(before<max){k.progress[id]=before+1;if(k.progress[id]%5===0){arriveKansai=true;arrivalKansaiId=id}}}await save();page=arriveKansai?"kansaiArrival":reward().completedTests%5===0&&reward().completedTests<=40?"reward":"finish"}else page="finish"}else page="quiz"}
 else if(a==="sessionreview"){begin([...new Set(sessionWrong)],"review");return}
-else if(a==="resetprogress"){if(!cloud||!uid)return alert("全端末の記録を確実に消すため、家族アカウントでログインしてから行ってください。");if(!confirm("【確認1/2】新旧アプリの全単元の学習履歴を削除します。問題・単元は残します。続けますか？"))return;if(prompt("【確認2/2】削除するには「初期化」と入力してください")!=="初期化")return;const old=JSON.parse(localStorage.getItem("mononome-v1")||"{}");const resetOld={...old,attempts:{},mistakes:{},correct:{},position:0,history:[],updatedAt:Date.now()};const prevProgress=state.progress,prevReview=reviewData,prevQueue=reviewQueue;state.progress={};state.revision=Date.now();const newReview=review.blank();newReview.resetAt=Date.now();try{await fs.setDoc(fs.doc(fs.getFirestore(),"families",uid),{catalogV2:state,reviewV1:newReview,attempts:{},mistakes:{},correct:{},position:0,history:[],updatedAt:resetOld.updatedAt},{merge:true});reviewData=newReview;reviewQueue=[];reviewSaveLocal();localStorage.setItem("mononome-v1",JSON.stringify(resetOld));saveLocal();alert("学習履歴・自動復習予定を初期化しました。問題と鉄道旅はそのまま残ります。");page="manage"}catch(e){state.progress=prevProgress;reviewData=prevReview;reviewQueue=prevQueue;alert("クラウド初期化に失敗したため、履歴を削除していません。："+e.message)}}
+else if(a==="resetprogress"){if(!cloud||!uid)return alert("全端末の記録を確実に消すため、家族アカウントでログインしてから行ってください。");if(!confirm("【確認1/2】新旧アプリの全単元の学習履歴を削除します。問題・単元は残します。続けますか？"))return;if(prompt("【確認2/2】削除するには「初期化」と入力してください")!=="初期化")return;const old=JSON.parse(localStorage.getItem("mononome-v1")||"{}");const resetOld={...old,attempts:{},mistakes:{},correct:{},position:0,history:[],updatedAt:Date.now()};const prevProgress=state.progress,prevResetAt=state.progressResetAt,prevReview=reviewData,prevQueue=reviewQueue;state.progress={};state.progressResetAt=Date.now();state.revision=Date.now();const newReview=review.blank();newReview.resetAt=Date.now();try{await fs.setDoc(fs.doc(fs.getFirestore(),"families",uid),{catalogV2:state,reviewV1:newReview,attempts:{},mistakes:{},correct:{},position:0,history:[],updatedAt:resetOld.updatedAt},{merge:true});reviewData=newReview;reviewQueue=[];reviewSaveLocal();localStorage.setItem("mononome-v1",JSON.stringify(resetOld));saveLocal();alert("学習履歴・自動復習予定を初期化しました。問題と鉄道旅はそのまま残ります。");page="manage"}catch(e){state.progress=prevProgress;state.progressResetAt=prevResetAt;reviewData=prevReview;reviewQueue=prevQueue;alert("クラウド初期化に失敗したため、履歴を削除していません。："+e.message)}}
 else if(a==="backup"){const blob=new Blob([JSON.stringify({catalogV2:state,reviewV1:reviewData,reviewPending:reviewQueue},null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),link=document.createElement("a");link.href=url;link.download="学習アプリ_バックアップ.json";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 else if(a==="signin"||a==="signout"){if(!cloud)return alert("Firebaseが利用できません");try{if(a==="signout")await au.signOut(au.getAuth());else await au.signInWithEmailAndPassword(au.getAuth(),document.getElementById("email").value,document.getElementById("password").value)}catch(e){alert("認証エラー："+e.message)}return}
 draw()}
@@ -359,8 +434,7 @@ async function initialize(){
     reviewData=review.normalize(parseJSON(reviewKey(),review.migrate(state)));
     try{
      const snap=await fire.getDoc(fire.doc(fire.getFirestore(),"families",uid)),remote=snap.data()?.catalogV2;
-     if(remote&&Array.isArray(remote.units)&&Number(remote.revision||0)>Number(state.revision||0)){state=remote;saveLocal()}
-     else await save();
+     await syncCatalog();
      await seedSocial14Cloud();
      await reviewRefresh();
      await reviewFlush();
