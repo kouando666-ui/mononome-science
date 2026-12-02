@@ -1,5 +1,5 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>学習ホーム・問題管理</title><style>
-*{box-sizing:border-box}body{margin:0;background:#f0f5f8;color:#19334a;font:16px -apple-system,BlinkMacSystemFont,"Yu Gothic",sans-serif}main{max-width:720px;margin:auto;padding:16px}header{background:#123a55;color:white;padding:23px;border-radius:18px}h1{margin:5px 0;font-size:24px}h2{font-size:20px}.panel{background:white;padding:20px;border-radius:17px;margin:15px 0;box-shadow:0 2px 12px #173d5511}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}button{cursor:pointer;font:inherit}.tile,.btn{border:0;border-radius:12px;padding:14px;width:100%;text-align:left;margin:5px 0}.tile{background:#eaf2f7;color:#183f58;font-weight:bold;min-height:82px}.btn{background:#087b86;color:white;text-align:center;font-weight:bold}.alt{background:#e8f0f4;color:#173e54}.danger{background:#a63d43}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.inline{width:auto;min-height:0;padding:9px 13px}.item{border-bottom:1px solid #e3edf2;padding:12px 0}label{display:block;margin:12px 0;font-weight:600}input,textarea,select{display:block;width:100%;font:inherit;border:1px solid #bccfda;border-radius:10px;padding:12px;margin:6px 0}input[type=radio]{display:inline;width:auto}.muted{font-size:13px;color:#647b8b}.opt{width:100%;background:#fff;padding:15px;border:2px solid #d3e2e8;text-align:left;border-radius:10px;margin:7px 0}.chosen{border-color:#178da1;background:#e4f7fa}.right{color:#147c51}.wrong{color:#b33c3c}.hidden{display:none}.tag{font-size:12px;border-radius:20px;padding:6px 10px;background:#e4f2eb}img.figure{display:block;max-width:100%;max-height:280px;margin:10px auto}a{color:#04748b}#status{font-size:12px}button:focus-visible,input:focus-visible{outline:3px solid orange}.train-track{background:linear-gradient(#c7edff 0 65%,#abd49f 65%);border-radius:14px;text-align:center;padding:38px 4px;font-size:24px;white-space:nowrap;overflow:hidden}.train-move{display:inline-block;animation:trainGo 2.6s ease-out both}@keyframes trainGo{from{transform:translateX(-120%)}to{transform:translateX(0)}}@media(prefers-reduced-motion:reduce){.train-move{animation:none}}.station-badge{display:inline-block;background:#e1f5e4;padding:8px 13px;border-radius:30px;margin:5px}.rail-scroll{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:14px;margin:15px 0}.rail-scroll svg{width:970px;min-width:970px;height:163px;display:block}.journey-detail{background:#e9f5ee;padding:15px;border-radius:13px;margin:12px 0}.journey-detail p{margin:8px 0}.journey-progress{height:12px;background:#e2e9ef;border-radius:10px;overflow:hidden}.journey-progress>div{height:100%;background:#168c7c}.journey-complete{background:#e4f7df;color:#205b31;font-weight:bold;padding:14px;border-radius:13px}.station-list{border:1px solid #dbe7eb;border-radius:12px;overflow:hidden}.station-row{display:flex;align-items:center;gap:11px;padding:12px;border-bottom:1px solid #deeaee}.station-row:last-child{border-bottom:0}.station-row>span:nth-child(2){flex:1}.station-row small{display:block;color:#597284;font-size:12px;margin-top:3px}.station-row.locked{opacity:.6}.journey-arrival{display:flex;align-items:center;justify-content:center;gap:16px;background:#dff4eb;padding:18px;border-radius:12px;font-size:18px}.journey-arrival .train-move{font-size:38px}</style><link rel="stylesheet" href="train-rewards.css"><link rel="stylesheet" href="station-stamps.css"><link rel="stylesheet" href="kansai-journey.css"><link rel="stylesheet" href="auto-review.css"></head><body><main><header><small>予習シリーズ・家族の学習アプリ</small><h1>📚 学習ホーム・問題管理</h1><div id="status">接続準備中</div></header><div id="view"></div><p class="muted">問題の編集は同じ家族アカウントの全員が利用できます。</p></main><script src="questions.js"></script><script src="firebase-config.js"></script><script src="train-rewards.js"></script><script src="station-stamps.js"></script><script src="kansai-journey.js"></script><script src="auto-review.js"></script><script type="module">
+*{box-sizing:border-box}body{margin:0;background:#f0f5f8;color:#19334a;font:16px -apple-system,BlinkMacSystemFont,"Yu Gothic",sans-serif}main{max-width:720px;margin:auto;padding:16px}header{background:#123a55;color:white;padding:23px;border-radius:18px}h1{margin:5px 0;font-size:24px}h2{font-size:20px}.panel{background:white;padding:20px;border-radius:17px;margin:15px 0;box-shadow:0 2px 12px #173d5511}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}button{cursor:pointer;font:inherit}.tile,.btn{border:0;border-radius:12px;padding:14px;width:100%;text-align:left;margin:5px 0}.tile{background:#eaf2f7;color:#183f58;font-weight:bold;min-height:82px}.btn{background:#087b86;color:white;text-align:center;font-weight:bold}.alt{background:#e8f0f4;color:#173e54}.danger{background:#a63d43}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.inline{width:auto;min-height:0;padding:9px 13px}.item{border-bottom:1px solid #e3edf2;padding:12px 0}label{display:block;margin:12px 0;font-weight:600}input,textarea,select{display:block;width:100%;font:inherit;border:1px solid #bccfda;border-radius:10px;padding:12px;margin:6px 0}input[type=radio]{display:inline;width:auto}.muted{font-size:13px;color:#647b8b}.opt{width:100%;background:#fff;padding:15px;border:2px solid #d3e2e8;text-align:left;border-radius:10px;margin:7px 0}.chosen{border-color:#178da1;background:#e4f7fa}.right{color:#147c51}.wrong{color:#b33c3c}.hidden{display:none}.tag{font-size:12px;border-radius:20px;padding:6px 10px;background:#e4f2eb}img.figure{display:block;max-width:100%;max-height:280px;margin:10px auto}a{color:#04748b}#status{font-size:12px}button:focus-visible,input:focus-visible{outline:3px solid orange}.train-track{background:linear-gradient(#c7edff 0 65%,#abd49f 65%);border-radius:14px;text-align:center;padding:38px 4px;font-size:24px;white-space:nowrap;overflow:hidden}.train-move{display:inline-block;animation:trainGo 2.6s ease-out both}@keyframes trainGo{from{transform:translateX(-120%)}to{transform:translateX(0)}}@media(prefers-reduced-motion:reduce){.train-move{animation:none}}.station-badge{display:inline-block;background:#e1f5e4;padding:8px 13px;border-radius:30px;margin:5px}.rail-scroll{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:14px;margin:15px 0}.rail-scroll svg{width:970px;min-width:970px;height:163px;display:block}.journey-detail{background:#e9f5ee;padding:15px;border-radius:13px;margin:12px 0}.journey-detail p{margin:8px 0}.journey-progress{height:12px;background:#e2e9ef;border-radius:10px;overflow:hidden}.journey-progress>div{height:100%;background:#168c7c}.journey-complete{background:#e4f7df;color:#205b31;font-weight:bold;padding:14px;border-radius:13px}.station-list{border:1px solid #dbe7eb;border-radius:12px;overflow:hidden}.station-row{display:flex;align-items:center;gap:11px;padding:12px;border-bottom:1px solid #deeaee}.station-row:last-child{border-bottom:0}.station-row>span:nth-child(2){flex:1}.station-row small{display:block;color:#597284;font-size:12px;margin-top:3px}.station-row.locked{opacity:.6}.journey-arrival{display:flex;align-items:center;justify-content:center;gap:16px;background:#dff4eb;padding:18px;border-radius:12px;font-size:18px}.journey-arrival .train-move{font-size:38px}</style><link rel="stylesheet" href="train-rewards.css"><link rel="stylesheet" href="station-stamps.css"><link rel="stylesheet" href="kansai-journey.css"><link rel="stylesheet" href="auto-review.css"></head><body><main><header><small>予習シリーズ・家族の学習アプリ</small><h1>📚 学習ホーム・問題管理</h1><div id="status">接続準備中</div></header><div id="view"></div><p class="muted">問題の編集は同じ家族アカウントの全員が利用できます。</p></main><script src="questions.js"></script><script src="social-g4-14.js"></script><script src="firebase-config.js"></script><script src="train-rewards.js"></script><script src="station-stamps.js"></script><script src="kansai-journey.js"></script><script src="auto-review.js"></script><script type="module">
 const subjects={science:"🧪 理科",social:"🌏 社会",kanji:"✏️ 漢字",vocab:"📖 語彙"};
 const KEY="mononome-manager-v1",unit0="science-g4-13";
 const review=window.AUTO_REVIEW;
@@ -9,6 +9,16 @@ const makeId=()=>Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,
 const base=()=>({rewards:{completedTests:0},units:[{id:unit0,subject:"science",title:"第13回 物の燃え方",grade:"小4",description:"空気と燃焼・炎のつくり",questions:(window.QUESTIONS||[]).map((q,i)=>({id:"original-"+(i+1),text:q[0],options:q[1],answer:q[2],explanation:q[3],memory:q[4],figure:q[5],advanced:!!q[6],source:q[7],wrongReasons:q[8]}))}],progress:{},revision:0});
 let state;try{state=JSON.parse(localStorage.getItem(KEY))||base()}catch{state=base()}
 if(!Array.isArray(state.units))state=base();
+const social14Id="social-g4-14";
+function seedSocial14Local(){
+ const unit=window.SOCIAL14_UNIT;
+ if(!unit||!Array.isArray(unit.questions)||unit.questions.length!==30)return false;
+ if(state.units.some(x=>x.id===social14Id))return false;
+ state.units.push(JSON.parse(JSON.stringify(unit)));
+ state.revision=Math.max(Date.now(),Number(state.revision||0)+1);
+ localStorage.setItem(KEY,JSON.stringify(state));
+ return true;
+}
 let page="home",subject="science",unitId=unit0,editId=null,draft=null,idx=0,quiz=[],selection=null,answered=false,mode="all",threshold=1,sessionWrong=[];
 let au=null,fs=null,uid=null,cloud=false,busy=false,sessionCounted=false,arrivalSkipped=false,selectedVehicle="e233",selectedStamp=0,selectedKansaiStop=0,arrivalKansaiId="kobe",previewKansaiId="kobe";
 let reviewLimit=10,reviewOriginal=0,reviewRetried=false,reviewWrong=[],reviewSessionId="",reviewCorrect=0,reviewAnswered=0,reviewReturn="autoReview";
@@ -243,8 +253,22 @@ else if(a==="resetprogress"){if(!cloud||!uid)return alert("全端末の記録を
 else if(a==="backup"){const blob=new Blob([JSON.stringify({catalogV2:state,reviewV1:reviewData,reviewPending:reviewQueue},null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),link=document.createElement("a");link.href=url;link.download="学習アプリ_バックアップ.json";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 else if(a==="signin"||a==="signout"){if(!cloud)return alert("Firebaseが利用できません");try{if(a==="signout")await au.signOut(au.getAuth());else await au.signInWithEmailAndPassword(au.getAuth(),document.getElementById("email").value,document.getElementById("password").value)}catch(e){alert("認証エラー："+e.message)}return}
 draw()}
+async function seedSocial14Cloud(){
+ const unit=window.SOCIAL14_UNIT;
+ if(!unit||!Array.isArray(unit.questions)||unit.questions.length!==30||!cloud||!uid)return;
+ const updated=await fs.runTransaction(fs.getFirestore(),async tx=>{
+  const ref=fs.doc(fs.getFirestore(),"families",uid),snap=await tx.get(ref);
+  const existing=snap.data()?.catalogV2;
+  const catalog=existing&&Array.isArray(existing.units)?existing:state;
+  if(catalog.units.some(x=>x.id===social14Id))return catalog;
+  const next={...catalog,units:[...catalog.units,JSON.parse(JSON.stringify(unit))],revision:Math.max(Date.now(),Number(catalog.revision||0)+1)};
+  tx.set(ref,{catalogV2:next},{merge:true});
+  return next;
+ });
+ if(updated&&Array.isArray(updated.units)){state=updated;saveLocal();}
+}
 async function initialize(){
- if(!window.FIREBASE_CONFIG){status.textContent="この端末に保存中（復習も端末に保存）";draw();return}
+ if(!window.FIREBASE_CONFIG){seedSocial14Local();status.textContent="この端末に保存中（復習も端末に保存）";draw();return}
  try{
   const app=await import("https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js"),
     auth=await import("https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js"),
@@ -262,6 +286,7 @@ async function initialize(){
      const snap=await fire.getDoc(fire.doc(fire.getFirestore(),"families",uid)),remote=snap.data()?.catalogV2;
      if(remote&&Array.isArray(remote.units)&&Number(remote.revision||0)>Number(state.revision||0)){state=remote;saveLocal()}
      else await save();
+     await seedSocial14Cloud();
      await reviewRefresh();
      await reviewFlush();
      await reviewRefresh();
@@ -270,7 +295,7 @@ async function initialize(){
    }else{
     reviewQueue=parseJSON(reviewQueueKey(),[]);
     reviewData=review.normalize(parseJSON(reviewKey(),review.migrate(state)));
-    status.textContent="Firebase利用可能・未ログイン";
+    seedSocial14Local();status.textContent="Firebase利用可能・未ログイン";
    }
    draw();
   });
