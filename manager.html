@@ -141,7 +141,11 @@ const reviewDue=()=>review.due(reviewData,state);
 const reviewStats=()=>review.stats(reviewData,state);
 const subjectNames={science:"理科",social:"社会",kanji:"漢字",vocab:"語彙"};
 function homeReview(){
- const sum=reviewStats();
+ let sum;
+ try{sum=reviewStats()}catch(e){
+  console.error("復習ホーム集計エラー",e);
+  return '<div class="daily-review-card"><h2>📚 今日の復習</h2><p class="daily-review-note">復習情報を読み込めませんでした。ほかの学習機能は使えます。</p>'+button("復習を開く","autoReview")+'</div>';
+ }
  return '<div class="daily-review-card"><div class="daily-review-head"><h2>📚 今日の復習</h2><span class="due-count">'+sum.due+'問</span></div>'+
  '<div class="daily-subjects">'+Object.entries(subjectNames).map(([k,n])=>'<div>'+n+'：<strong>'+Number(sum.counts[k]||0)+'問</strong></div>').join('')+'</div>'+
  '<p class="daily-review-note">'+(sum.due?'忘れかけた問題を優先して自動で出題します。':'今日の復習は完了！ また予定日になったら表示されます。')+'</p>'+
@@ -151,7 +155,8 @@ const saveLocal=()=>localStorage.setItem(KEY,JSON.stringify(state));
 async function save(){state.revision=Date.now();saveLocal();if(cloud&&uid){try{await fs.setDoc(fs.doc(fs.getFirestore(),"families",uid),{catalogV2:state},{merge:true});status.textContent="☁ 家族アカウント同期中"}catch(e){console.error(e);alert("クラウド保存に失敗しました。端末には保存済みです。")}}}
 const button=(s,a,cl="")=>'<button class="btn '+cl+'" data-a="'+a+'">'+escape(s)+'</button>';
 const back=(s="home")=>button("← 戻る",s,"alt");
-function draw(){let h="",u=current(),p=u?prog():null,Q=u?.questions||[];
+function draw(){try{return drawUnsafe()}catch(e){console.error("学習画面の表示エラー",e);el.innerHTML='<div class="panel"><h2>表示の復旧</h2><p>一部の情報を読み込めませんでした。学習データは削除していません。</p><button class="btn" onclick="location.reload()">再読み込み</button><p class="muted">詳細：'+escape(e.message||String(e))+'</p></div>'}}
+function drawUnsafe(){let h="",u=current(),p=u?prog():null,Q=u?.questions||[];
 if(page==="home"){h='<div class="panel"><h2>科目を選ぶ</h2><div class="grid">'+Object.entries(subjects).map(([key,label])=>'<button class="tile" data-subject="'+key+'">'+label+'<div class="muted">単元一覧へ</div></button>').join("")+'</div></div>'+homeReview()+rewardPanel()+'<div class="panel">'+button("⚙ 問題・単元の管理","manage")+button("☁ ログイン・同期設定","login","alt")+button("従来の物の燃え方アプリへ","legacy","alt")+'</div>'}
 
 else if(page==="kansai"){const unlocked=kansaiOpen();h='<div class="panel">'+back()+'<h2>🚄 あきとの関西鉄道旅</h2>'+
