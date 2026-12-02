@@ -16,10 +16,10 @@ function plusDays(day,n){
  return d.toISOString().slice(0,10);
 }
 const key=(unitId,questionId)=>encodeURIComponent(unitId)+"/"+encodeURIComponent(questionId);
-const blank=()=>({version:1,items:{},completedSets:0,finishedSessions:[],appliedIds:[],updatedAt:0});
+const blank=()=>({version:1,items:{},completedSets:0,finishedSessions:[],appliedIds:[],resetAt:0,updatedAt:0});
 function normalize(data){
  if(!data||typeof data!=="object")return blank();
- return {version:1,items:data.items&&typeof data.items==="object"?data.items:{},completedSets:Math.max(0,Number(data.completedSets)||0),finishedSessions:Array.isArray(data.finishedSessions)?data.finishedSessions:[],appliedIds:Array.isArray(data.appliedIds)?data.appliedIds:[],updatedAt:Number(data.updatedAt)||0};
+ return {version:1,items:data.items&&typeof data.items==="object"?data.items:{},completedSets:Math.max(0,Number(data.completedSets)||0),finishedSessions:Array.isArray(data.finishedSessions)?data.finishedSessions:[],appliedIds:Array.isArray(data.appliedIds)?data.appliedIds:[],resetAt:Number(data.resetAt)||0,updatedAt:Number(data.updatedAt)||0};
 }
 function nextItem(prev,ok,kind,day){
  const before=prev&&typeof prev==="object"?prev:null;
