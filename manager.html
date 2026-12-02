@@ -10,12 +10,23 @@ const base=()=>({rewards:{completedTests:0},units:[{id:unit0,subject:"science",t
 let state;try{state=JSON.parse(localStorage.getItem(KEY))||base()}catch{state=base()}
 if(!Array.isArray(state.units))state=base();
 const social14Id="social-g4-14";
-function seedSocial14Local(){
+function upgradeSocial14(catalog){
  const unit=window.SOCIAL14_UNIT;
- if(!unit||!Array.isArray(unit.questions)||unit.questions.length!==30)return false;
- if(state.units.some(x=>x.id===social14Id))return false;
- state.units.push(JSON.parse(JSON.stringify(unit)));
- state.revision=Math.max(Date.now(),Number(state.revision||0)+1);
+ if(!unit||!Array.isArray(unit.questions)||unit.questions.length!==30)return null;
+ const index=catalog.units.findIndex(x=>x.id===social14Id);
+ if(index>=0&&Number(catalog.units[index].contentVersion||0)>=2)return null;
+ const copy=JSON.parse(JSON.stringify(unit));
+ const units=[...catalog.units];
+ if(index>=0){
+  // 問題IDと過去の正誤記録を維持し、問題の内容だけを新しい版に更新
+  units[index]={...units[index],...copy,questions:copy.questions};
+ }else units.push(copy);
+ return {...catalog,units,revision:Math.max(Date.now(),Number(catalog.revision||0)+1)};
+}
+function seedSocial14Local(){
+ const updated=upgradeSocial14(state);
+ if(!updated)return false;
+ state=updated;
  localStorage.setItem(KEY,JSON.stringify(state));
  return true;
 }
@@ -254,14 +265,13 @@ else if(a==="backup"){const blob=new Blob([JSON.stringify({catalogV2:state,revie
 else if(a==="signin"||a==="signout"){if(!cloud)return alert("Firebaseが利用できません");try{if(a==="signout")await au.signOut(au.getAuth());else await au.signInWithEmailAndPassword(au.getAuth(),document.getElementById("email").value,document.getElementById("password").value)}catch(e){alert("認証エラー："+e.message)}return}
 draw()}
 async function seedSocial14Cloud(){
- const unit=window.SOCIAL14_UNIT;
- if(!unit||!Array.isArray(unit.questions)||unit.questions.length!==30||!cloud||!uid)return;
+ if(!cloud||!uid)return;
  const updated=await fs.runTransaction(fs.getFirestore(),async tx=>{
   const ref=fs.doc(fs.getFirestore(),"families",uid),snap=await tx.get(ref);
   const existing=snap.data()?.catalogV2;
   const catalog=existing&&Array.isArray(existing.units)?existing:state;
-  if(catalog.units.some(x=>x.id===social14Id))return catalog;
-  const next={...catalog,units:[...catalog.units,JSON.parse(JSON.stringify(unit))],revision:Math.max(Date.now(),Number(catalog.revision||0)+1)};
+  const next=upgradeSocial14(catalog);
+  if(!next)return catalog;
   tx.set(ref,{catalogV2:next},{merge:true});
   return next;
  });
