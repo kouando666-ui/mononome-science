@@ -63,6 +63,21 @@ circles+'<text x="'+x(arrived)+'" y="35" text-anchor="middle" font-size="25">�
 function stamp(st,unlocked){
 return '<div class="kansai-stamp '+(unlocked?'':'locked')+'"><span class="kansai-stamp-icon">'+(unlocked?st.icon:'🔒')+'</span><strong>'+(unlocked?st.name:'？？？')+'</strong><small>'+(unlocked?st.pref:'未到着')+'</small></div>';
 }
-function trainCard(model,unlocked){return '<div class="kansai-vehicle '+(unlocked?'':'locked')+'"><span class="kansai-vehicle-icon">'+(unlocked?model.icon:'🔒')+'</span><strong>'+(unlocked?model.name:'ひみつの車両')+'</strong><small>'+(unlocked?model.note:'駅に到着すると開放')+'</small></div>'}
+function trainArt(model){
+ const isLimited=model.id==="w287"||model.id==="w289";
+ const palettes={w223:["#e7eaf0","#1864ab","#dec08c"],w225:["#e1ebf3","#2673b5","#d4b474"],w323:["#ecf0f4","#e87823","#d5dfeb"],w221:["#e9e3d8","#6d777d","#b89256"],w227:["#f3f1ea","#28a4a0","#a6dfd6"],w287:["#fafafa","#2975ae","#b9e8f8"],w289:["#fafafa","#2676a2","#b0d9ed"]};
+ const p=palettes[model.id]||palettes.w223;
+ const windows=Array.from({length:6},(_,i)=>'<rect x="'+(31+i*33)+'" y="54" width="22" height="19" rx="3" fill="#638eac"/>').join("");
+ const body=isLimited?'<path d="M19 50 H226 Q267 52 292 77 Q305 93 287 97 H19 Q12 97 12 83 V61 Q12 50 19 50Z" fill="'+p[0]+'" stroke="#8da9b6" stroke-width="2"/><path d="M16 82 H298 L288 91 H16Z" fill="'+p[1]+'"/><path d="M243 61 Q277 64 290 77 H256Z" fill="#5890ac"/>':
+ '<rect x="19" y="38" width="282" height="60" rx="11" fill="'+p[0]+'" stroke="#8da7ad" stroke-width="2"/><rect x="20" y="78" width="281" height="9" fill="'+p[1]+'"/><rect x="20" y="87" width="281" height="6" fill="'+p[2]+'"/><rect x="267" y="44" width="24" height="29" rx="5" fill="#456b80"/>';
+ return '<svg class="kansai-vehicle-art" viewBox="0 0 320 128" role="img" aria-label="'+model.name+'のオリジナル簡略図" xmlns="http://www.w3.org/2000/svg">'+
+ '<rect width="320" height="128" rx="13" fill="#eaf5fb"/><circle cx="283" cy="18" r="12" fill="#f5cb5a"/><path d="M0 105 Q80 74 140 102 T320 105 V128 H0Z" fill="#b2d9af"/>'+
+ '<path d="M8 110 H310 M8 119 H310" stroke="#596d77" stroke-width="3"/>'+
+ body+windows+'<circle cx="65" cy="101" r="6" fill="#334955"/><circle cx="250" cy="101" r="6" fill="#334955"/></svg>';
+}
+function trainCard(model,unlocked){return '<div class="kansai-vehicle '+(unlocked?'':'locked')+'">'+
+(unlocked?trainArt(model):'<div class="kansai-vehicle-icon">🔒</div>')+
+'<strong>'+(unlocked?model.name:'ひみつの車両')+'</strong>'+
+'<small>'+(unlocked?model.note:'駅に到着すると開放')+'</small></div>'}
 window.KANSAI_JOURNEY={routes,vehicles,map,stamp,trainCard};
 })();
