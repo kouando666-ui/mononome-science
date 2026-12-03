@@ -108,7 +108,8 @@ const calcEntries=()=>{
  return (Array.isArray(log.entries)?log.entries:[]).filter(x=>x&&typeof x.id==="string"&&!removed.has(x.id))
  .sort((a,b)=>Number(a.at||0)-Number(b.at||0)||a.id.localeCompare(b.id));
 };
-const calcBonuses=()=>Math.floor(calcEntries().length/5);
+const CALC_PER_TEST=6;
+const calcBonuses=()=>Math.floor(calcEntries().length/CALC_PER_TEST);
 const journeysCompleted=()=>Math.max(0,Math.floor(Number(reward().completedTests)||0))+calcBonuses();
 const stationIndex=()=>Math.min(stations.length-1,Math.floor(journeysCompleted()/5));
 const currentStation=()=>stations[stationIndex()];
@@ -119,7 +120,7 @@ const kansaiRoute=(id)=>kansai.routes.find(r=>r.id===id)||kansai.routes[0];
 const selectedKansai=()=>kansaiRoute(kansaiOpen()?kansaiState().selected:previewKansaiId);
 const calcKansaiBonuses=id=>{
  const entries=calcEntries();let count=0;
- for(let i=4;i<entries.length;i+=5){
+ for(let i=CALC_PER_TEST-1;i<entries.length;i+=CALC_PER_TEST){
   const e=entries[i];
   if(e.routeEligible&&e.routeId===id)count++;
  }
@@ -472,14 +473,14 @@ function recordStudyCompletion(){
  return true;
 }
 function calculationPanel(){
- const entries=calcEntries(),n=entries.length,bonus=Math.floor(n/5),rest=n%5;
+ const entries=calcEntries(),n=entries.length,bonus=Math.floor(n/CALC_PER_TEST),rest=n%CALC_PER_TEST;
  const byDay=new Map();
  for(const e of [...entries].reverse()){const date=new Date(e.at).toLocaleDateString("ja-JP",{timeZone:"Asia/Tokyo",year:"numeric",month:"2-digit",day:"2-digit"});byDay.set(date,(byDay.get(date)||0)+1)}
  const recent=[...byDay.entries()].slice(0,20);
  return '<div class="panel">'+back()+'<h2>🧮 計算クラブ</h2><p class="muted">紙の計算プリントを1回終えたら、ボタンを1回押そう！ 1日の登録上限はありません。</p>'+
  '<div class="grid"><div class="calc-summary"><small>プリント累計</small><strong>'+n+'回</strong></div><div class="calc-summary"><small>電車旅の完走に換算</small><strong>+'+bonus+'回</strong></div></div>'+
- '<h3>次の完走まで '+rest+'/5回</h3><div class="calc-stamps">'+Array.from({length:5},(_,i)=>'<span class="'+(i<rest?'filled':'')+'">'+(i<rest?'✓':'○')+'</span>').join("")+'</div>'+
- '<p class="muted">あと'+(5-rest)+'回で電車旅が1回進みます。通常のテスト完走と合算します。</p>'+
+ '<h3>次の完走まで '+rest+'/'+CALC_PER_TEST+'回</h3><div class="calc-stamps">'+Array.from({length:CALC_PER_TEST},(_,i)=>'<span class="'+(i<rest?'filled':'')+'">'+(i<rest?'✓':'○')+'</span>').join("")+'</div>'+
+ '<p class="muted">あと'+(CALC_PER_TEST-rest)+'回で電車旅が1回進みます。通常のテスト完走と合算します。</p>'+
  button("＋ プリントを1回実施した","calcAdd")+
  (n?button("直前の登録を取り消す","calcUndo","alt"):"")+
  '<h3>最近の学習記録</h3>'+
@@ -575,11 +576,11 @@ else if(a==="check"){if(selection===null)return alert("選択肢を選んでく�
 else if(a==="next"){idx++;selection=null;answered=false;if(mode==="auto"){if(idx>=quiz.length){if(!reviewRetried&&reviewWrong.length){reviewRetried=true;quiz.push(...reviewWrong)}else{recordStudyCompletion();await save();await reviewRecord({type:"complete",sessionId:reviewSessionId});page="autoDone"}}}else if(idx>=quiz.length){recordStudyCompletion();if(mode==="all"&&!sessionCounted){sessionCounted=true;reward().completedTests++;(reward().completionIds||(reward().completionIds=[])).push(makeId());let arriveKansai=false;if(journeysCompleted()>40){const k=kansaiState(),id=kansaiRoute(k.selected).id;const max=(kansaiRoute(id).stops.length-1)*5;const before=kansaiTests(id);if(before<max){k.progress[id]=before+1;if(k.progress[id]%5===0){arriveKansai=true;arrivalKansaiId=id}}}await save();page=arriveKansai?"kansaiArrival":reward().completedTests%5===0&&reward().completedTests<=40?"reward":"finish"}else{await save();page="finish"}}else page="quiz"}
 else if(a==="calcAdd"){
  const before=calcBonuses(),log=calculationLog();
- const willUnlock=journeysCompleted()+((calcEntries().length+1)%5===0?1:0)>40;
+ const willUnlock=journeysCompleted()+((calcEntries().length+1)%CALC_PER_TEST===0?1:0)>40;
  log.entries.push({id:makeId(),at:Date.now(),routeId:kansaiOpen()?kansaiRoute(kansaiState().selected).id:null,routeEligible:willUnlock&&kansaiOpen()});
  const newBonus=calcBonuses();
  await save();page="calculation";draw();
- if(newBonus>before)alert("🚆 プリント5回達成！ テスト完走が1回増えました！");
+ if(newBonus>before)alert("🚆 プリント6回達成！ テスト完走が1回増えました！");
  return;
 }
 else if(a==="calcUndo"){
