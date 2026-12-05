@@ -56,9 +56,10 @@ const social13Id="social-g4-13";
 function addSocial13(catalog){
  const unit=window.SOCIAL13_UNIT;
  if(!unit||!Array.isArray(unit.questions)||unit.questions.length!==30||!Array.isArray(catalog?.units))return null;
- // すでに同じ単元があれば、編集された問題と学習履歴を保護する
- if(catalog.units.some(x=>x.id===social13Id))return null;
- return {...catalog,units:[...catalog.units,JSON.parse(JSON.stringify(unit))],
+ const previous=catalog.units.find(x=>x.id===social13Id);
+ if(previous&&Number(previous.contentVersion||0)>=Number(unit.contentVersion||0))return null;
+ const updated={...(previous||{}),...copyData(unit),updatedAt:Date.now()};
+ return {...catalog,units:previous?catalog.units.map(x=>x.id===social13Id?updated:x):[...catalog.units,updated],
   revision:Math.max(Date.now(),Number(catalog.revision||0)+1)};
 }
 function seedSocial13Local(){
@@ -71,13 +72,13 @@ function upgradeSocial14(catalog){
  const unit=window.SOCIAL14_UNIT;
  if(!unit||!Array.isArray(unit.questions)||unit.questions.length!==30)return null;
  const index=catalog.units.findIndex(x=>x.id===social14Id);
- if(index>=0&&Number(catalog.units[index].contentVersion||0)>=2)return null;
+ if(index>=0&&Number(catalog.units[index].contentVersion||0)>=Number(unit.contentVersion||0))return null;
  const copy=JSON.parse(JSON.stringify(unit));
  const units=[...catalog.units];
  if(index>=0){
   // 問題IDと過去の正誤記録を維持し、問題の内容だけを新しい版に更新
-  units[index]={...units[index],...copy,questions:copy.questions};
- }else units.push(copy);
+  units[index]={...units[index],...copy,questions:copy.questions,updatedAt:Date.now()};
+ }else units.push({...copy,updatedAt:Date.now()});
  return {...catalog,units,revision:Math.max(Date.now(),Number(catalog.revision||0)+1)};
 }
 function seedSocial14Local(){
@@ -348,8 +349,10 @@ function mergeCatalog(online,offline){
  const units=new Map((online.units||[]).map(u=>[u.id,u]));
  for(const local of offline.units||[]){
   const remote=units.get(local.id);
-  if(!remote||(local.id===science12Id&&Number(local.contentVersion||0)>Number(remote.contentVersion||0))||
-    (local.id!==science12Id||Number(local.contentVersion||0)>=Number(remote.contentVersion||0))&&Number(local.updatedAt||0)>Number(remote.updatedAt||0))
+  const protectedUnit=[science12Id,social13Id,social14Id].includes(local.id);
+  const localVersion=Number(local.contentVersion||0),remoteVersion=Number(remote?.contentVersion||0);
+  if(!remote||(protectedUnit&&localVersion>remoteVersion)||
+    (!protectedUnit||localVersion>=remoteVersion)&&Number(local.updatedAt||0)>Number(remote.updatedAt||0))
    units.set(local.id,local);
  }
  const unitList=[...units.values()];
@@ -666,7 +669,7 @@ async function seedSocial14Cloud(){
   tx.set(ref,{catalogV2:next},{merge:true});
   return next;
  });
- if(updated&&Array.isArray(updated.units)){state=updated;saveLocal();}
+ if(updated&&Array.isArray(updated.units)){state=mergeCatalog(updated,state);saveLocal();}
 }
 async function initialize(){
  if(!window.FIREBASE_CONFIG){seedScience12Local();seedScience11Local();seedScience14Local();seedSocial13Local();seedSocial14Local();status.textContent="この端末に保存中（復習も端末に保存）";draw();return}
