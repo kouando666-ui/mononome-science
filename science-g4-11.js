@@ -6,11 +6,11 @@ window.SCIENCE11_UNIT={
   "title": "第11回 月",
   "grade": "小4",
   "description": "月のようす・満ち欠け・公転・月が見える時刻（教科書準拠・図解付き）",
-  "contentVersion": 1,
+  "contentVersion": 2,
   "questions": [
     {
       "id": "science11-01",
-      "text": "月の直径は約何kmですか。",
+      "text": "予習シリーズで扱う月の直径は、およそ何kmですか。",
       "options": [
         "約3500km",
         "約350km",
@@ -20,14 +20,14 @@ window.SCIENCE11_UNIT={
       "answer": 0,
       "explanation": "教科書では月の直径は約3500kmとしています。",
       "memory": "教科書のポイントを確認しよう",
-      "figure": "moon-size",
+      "figure": "",
       "level": "foundation",
       "source": "予習シリーズ 理科 第11回「月」 提供教材",
       "wrongReasons": []
     },
     {
       "id": "science11-02",
-      "text": "地球の直径は月の直径の約何倍ですか。",
+      "text": "月の直径と比べると、地球の直径はおよそ何倍ですか。",
       "options": [
         "約4倍",
         "約2倍",
@@ -37,7 +37,7 @@ window.SCIENCE11_UNIT={
       "answer": 0,
       "explanation": "地球の直径は約1万3000kmで、月の直径の約4倍です。",
       "memory": "教科書のポイントを確認しよう",
-      "figure": "moon-size",
+      "figure": "",
       "level": "foundation",
       "source": "予習シリーズ 理科 第11回「月」 提供教材",
       "wrongReasons": []
@@ -54,7 +54,7 @@ window.SCIENCE11_UNIT={
       "answer": 0,
       "explanation": "月の白く見える部分は月の高地です。",
       "memory": "教科書のポイントを確認しよう",
-      "figure": "moon-surface",
+      "figure": "",
       "level": "foundation",
       "source": "予習シリーズ 理科 第11回「月」 提供教材",
       "wrongReasons": []
@@ -71,7 +71,7 @@ window.SCIENCE11_UNIT={
       "answer": 0,
       "explanation": "月にはいん石が衝突してできたクレーターが多数あります。",
       "memory": "教科書のポイントを確認しよう",
-      "figure": "moon-surface",
+      "figure": "",
       "level": "foundation",
       "source": "予習シリーズ 理科 第11回「月」 提供教材",
       "wrongReasons": []
@@ -88,7 +88,7 @@ window.SCIENCE11_UNIT={
       "answer": 0,
       "explanation": "月の海は暗い平らな場所で、地球の海のような水はありません。",
       "memory": "教科書のポイントを確認しよう",
-      "figure": "moon-surface",
+      "figure": "",
       "level": "foundation",
       "source": "予習シリーズ 理科 第11回「月」 提供教材",
       "wrongReasons": []
@@ -105,7 +105,7 @@ window.SCIENCE11_UNIT={
       "answer": 0,
       "explanation": "教科書では月には空気がないと学びます。",
       "memory": "教科書のポイントを確認しよう",
-      "figure": "moon-earth",
+      "figure": "",
       "level": "foundation",
       "source": "予習シリーズ 理科 第11回「月」 提供教材",
       "wrongReasons": []
@@ -122,7 +122,7 @@ window.SCIENCE11_UNIT={
       "answer": 0,
       "explanation": "月の重力は地球の約6分の1です。",
       "memory": "教科書のポイントを確認しよう",
-      "figure": "moon-earth",
+      "figure": "",
       "level": "foundation",
       "source": "予習シリーズ 理科 第11回「月」 提供教材",
       "wrongReasons": []
@@ -139,7 +139,7 @@ window.SCIENCE11_UNIT={
       "answer": 0,
       "explanation": "教科書では約38万kmとしています。",
       "memory": "教科書のポイントを確認しよう",
-      "figure": "moon-distance",
+      "figure": "",
       "level": "foundation",
       "source": "予習シリーズ 理科 第11回「月」 提供教材",
       "wrongReasons": []
@@ -163,7 +163,7 @@ window.SCIENCE11_UNIT={
     },
     {
       "id": "science11-10",
-      "text": "新月から7～8日ごろに見える、右半分が明るい月を何といいますか。",
+      "text": "新月から約7～8日後、日本では右半分が明るく見える月を何といいますか。",
       "options": [
         "上弦の月",
         "下弦の月",
@@ -173,7 +173,7 @@ window.SCIENCE11_UNIT={
       "answer": 0,
       "explanation": "上弦の月は右半分が明るく見えます。",
       "memory": "教科書のポイントを確認しよう",
-      "figure": "moon-phases",
+      "figure": "",
       "level": "foundation",
       "source": "予習シリーズ 理科 第11回「月」 提供教材",
       "wrongReasons": []
@@ -190,14 +190,14 @@ window.SCIENCE11_UNIT={
       "answer": 0,
       "explanation": "満月は地球から見える月の面がほぼ全面明るくなります。",
       "memory": "教科書のポイントを確認しよう",
-      "figure": "moon-phases",
+      "figure": "",
       "level": "foundation",
       "source": "予習シリーズ 理科 第11回「月」 提供教材",
       "wrongReasons": []
     },
     {
       "id": "science11-12",
-      "text": "新月から22日ごろ、左半分が明るい月を何といいますか。",
+      "text": "新月から約22日後、日本では左半分が明るく見える月を何といいますか。",
       "options": [
         "下弦の月",
         "上弦の月",
@@ -207,7 +207,7 @@ window.SCIENCE11_UNIT={
       "answer": 0,
       "explanation": "下弦の月は左半分が明るい月です。",
       "memory": "教科書のポイントを確認しよう",
-      "figure": "moon-phases",
+      "figure": "",
       "level": "foundation",
       "source": "予習シリーズ 理科 第11回「月」 提供教材",
       "wrongReasons": []
@@ -224,7 +224,7 @@ window.SCIENCE11_UNIT={
       "answer": 0,
       "explanation": "月の満ち欠けは約29.5日で繰り返します。",
       "memory": "教科書のポイントを確認しよう",
-      "figure": "moon-phases",
+      "figure": "",
       "level": "foundation",
       "source": "予習シリーズ 理科 第11回「月」 提供教材",
       "wrongReasons": []
@@ -241,7 +241,7 @@ window.SCIENCE11_UNIT={
       "answer": 0,
       "explanation": "月が地球のまわりを回ることを公転といいます。",
       "memory": "教科書のポイントを確認しよう",
-      "figure": "moon-orbit",
+      "figure": "",
       "level": "foundation",
       "source": "予習シリーズ 理科 第11回「月」 提供教材",
       "wrongReasons": []
@@ -258,7 +258,7 @@ window.SCIENCE11_UNIT={
       "answer": 0,
       "explanation": "教科書では月の南中時刻が1日に約50分ずつ遅くなると学びます。",
       "memory": "教科書のポイントを確認しよう",
-      "figure": "moon-times",
+      "figure": "",
       "level": "foundation",
       "source": "予習シリーズ 理科 第11回「月」 提供教材",
       "wrongReasons": []
@@ -282,7 +282,7 @@ window.SCIENCE11_UNIT={
     },
     {
       "id": "science11-17",
-      "text": "【図】同じ時刻に上弦の月と下弦の月を見たら、明るく見える半分はどう違いますか。",
+      "text": "日本で上弦の月と下弦の月を見比べると、明るい部分はどちら側ですか。",
       "options": [
         "上弦は右半分、下弦は左半分",
         "どちらも右半分",
@@ -290,7 +290,7 @@ window.SCIENCE11_UNIT={
         "上弦は丸く、下弦は見えない"
       ],
       "answer": 0,
-      "explanation": "日本で見る一般的な図では、上弦は右側、下弦は左側が明るくなります。",
+      "explanation": "月の明るい部分は、日本で見る上弦の月が右半分、下弦の月が左半分です。同じ時刻に見える必要はありません。",
       "memory": "図と月の位置を結びつけよう",
       "figure": "moon-phases",
       "level": "standard",
@@ -299,7 +299,7 @@ window.SCIENCE11_UNIT={
     },
     {
       "id": "science11-18",
-      "text": "【図】月が地球の反対側（太陽から見て地球の向こう側）にあるとき、月は何に見えますか。",
+      "text": "月が、太陽から見て地球のほぼ反対側にあるとき、地球から見る月の形は？",
       "options": [
         "満月",
         "新月",
@@ -309,14 +309,14 @@ window.SCIENCE11_UNIT={
       "answer": 0,
       "explanation": "太陽と反対側にある月は、地球から明るい面がほぼ全部見えます。",
       "memory": "図と月の位置を結びつけよう",
-      "figure": "moon-orbit",
+      "figure": "",
       "level": "standard",
       "source": "予習シリーズ 理科 第11回「月」 提供教材",
       "wrongReasons": []
     },
     {
       "id": "science11-19",
-      "text": "【図】月が地球から見て太陽とほぼ同じ方向にあるとき、どの月になりますか。",
+      "text": "月が地球から見て太陽とほぼ同じ方向にあるとき、月はどのように見えますか。",
       "options": [
         "新月",
         "満月",
@@ -326,14 +326,14 @@ window.SCIENCE11_UNIT={
       "answer": 0,
       "explanation": "新月は月の暗い側が地球を向くため、見えにくくなります。",
       "memory": "図と月の位置を結びつけよう",
-      "figure": "moon-orbit",
+      "figure": "",
       "level": "standard",
       "source": "予習シリーズ 理科 第11回「月」 提供教材",
       "wrongReasons": []
     },
     {
       "id": "science11-20",
-      "text": "【図】上弦の月は、およそ何時ごろに南中しますか。",
+      "text": "上弦の月は、だいたい何時ごろに南中しますか。",
       "options": [
         "午後6時ごろ",
         "正午ごろ",
@@ -343,14 +343,14 @@ window.SCIENCE11_UNIT={
       "answer": 0,
       "explanation": "上弦の月は正午ごろ出て、夕方に南中し、真夜中ごろ沈みます。",
       "memory": "図と月の位置を結びつけよう",
-      "figure": "moon-times",
+      "figure": "",
       "level": "standard",
       "source": "予習シリーズ 理科 第11回「月」 提供教材",
       "wrongReasons": []
     },
     {
       "id": "science11-21",
-      "text": "【図】満月は、およそ何時ごろに南中しますか。",
+      "text": "満月は、だいたい何時ごろに南中しますか。",
       "options": [
         "真夜中ごろ",
         "正午ごろ",
@@ -360,14 +360,14 @@ window.SCIENCE11_UNIT={
       "answer": 0,
       "explanation": "満月は夕方に出て、真夜中ごろ南中し、明け方に沈みます。",
       "memory": "図と月の位置を結びつけよう",
-      "figure": "moon-times",
+      "figure": "",
       "level": "standard",
       "source": "予習シリーズ 理科 第11回「月」 提供教材",
       "wrongReasons": []
     },
     {
       "id": "science11-22",
-      "text": "【図】下弦の月は、およそ何時ごろに南中しますか。",
+      "text": "下弦の月は、だいたい何時ごろに南中しますか。",
       "options": [
         "午前6時ごろ",
         "午後6時ごろ",
@@ -377,14 +377,14 @@ window.SCIENCE11_UNIT={
       "answer": 0,
       "explanation": "下弦の月は真夜中ごろ出て、明け方に南中し、正午ごろ沈みます。",
       "memory": "図と月の位置を結びつけよう",
-      "figure": "moon-times",
+      "figure": "",
       "level": "standard",
       "source": "予習シリーズ 理科 第11回「月」 提供教材",
       "wrongReasons": []
     },
     {
       "id": "science11-23",
-      "text": "【図】月の満ち欠けを調べる実験で、ライトは何の役割ですか。",
+      "text": "月の満ち欠けを調べる模型実験で、月の模型（ボール）を照らすライトは何に当たりますか。",
       "options": [
         "太陽",
         "地球",
@@ -394,7 +394,7 @@ window.SCIENCE11_UNIT={
       "answer": 0,
       "explanation": "ライトが太陽、ボールが月、観察者が地球の役割をします。",
       "memory": "図と月の位置を結びつけよう",
-      "figure": "moon-experiment",
+      "figure": "",
       "level": "standard",
       "source": "予習シリーズ 理科 第11回「月」 提供教材",
       "wrongReasons": []
@@ -418,7 +418,7 @@ window.SCIENCE11_UNIT={
     },
     {
       "id": "science11-25",
-      "text": "【図】夕方に西の空に見える細い三日月と、約13日後の月を比べると、約13日後はどのように見えますか。",
+      "text": "新月から数日後の細い三日月が夕方に西の空に見えた。その約13日後、夕方の月はどのように見えますか。",
       "options": [
         "夕方に東の空で満月に近い形",
         "夕方に西の空で再び細い三日月",
@@ -426,7 +426,7 @@ window.SCIENCE11_UNIT={
         "一日中、まったく見えない新月"
       ],
       "answer": 0,
-      "explanation": "三日月は新月から数日後なので、約13日後は満月に近づき、夕方は東側から昇ります。",
+      "explanation": "新月から数日後の三日月から約13日たつと、満月のころに近づきます。満月に近い月は夕方、東側から昇って見えます。",
       "memory": "図と月の位置を結びつけよう",
       "figure": "moon-phases",
       "level": "standard",
@@ -469,7 +469,7 @@ window.SCIENCE11_UNIT={
     },
     {
       "id": "science11-28",
-      "text": "【図】月が公転しても地球から月の裏側をほとんど見られない理由として正しいものはどれですか。",
+      "text": "月が地球の周りを公転しても、地球からほぼ同じ面が見えるのはなぜですか。",
       "options": [
         "月が公転する間に同じ向きだけ自転し、同じ面を地球へ向けるため",
         "月に裏側が存在しないため",
@@ -479,14 +479,14 @@ window.SCIENCE11_UNIT={
       "answer": 0,
       "explanation": "月は公転周期と自転周期がほぼ同じなので、地球にほぼ同じ面を向けます。",
       "memory": "太陽・地球・月の位置関係から考えよう",
-      "figure": "moon-orbit",
+      "figure": "",
       "level": "advanced",
       "source": "予習シリーズ 理科 第11回「月」 提供教材",
       "wrongReasons": []
     },
     {
       "id": "science11-29",
-      "text": "【図】ライトを固定してボールを持ったまま観察者が回転する。月の満ち欠けが再現できる理由はどれですか。",
+      "text": "ライトを固定し、観察者がボールを持って向きを変えながら、ボールの明るい部分を見る。この模型で月の満ち欠けを説明できるのはなぜですか。",
       "options": [
         "ボールの明るい部分を見る角度が変わるため",
         "ボール自体の大きさが変わるため",
@@ -494,7 +494,7 @@ window.SCIENCE11_UNIT={
         "ボールの表面が光を出し始めるため"
       ],
       "answer": 0,
-      "explanation": "ライトが照らす半球は常に一定方向ですが、観察する位置が変わるため光った部分の見え方が変わります。",
+      "explanation": "ライトは太陽、ボールは月、観察者は地球の立場を表します。太陽光が当たった部分を見る角度が変わるため、光って見える形が変わります。実際の月の満ち欠けは、月が地球の周りを公転することによって起こります。",
       "memory": "太陽・地球・月の位置関係から考えよう",
       "figure": "moon-experiment",
       "level": "advanced",
@@ -503,7 +503,7 @@ window.SCIENCE11_UNIT={
     },
     {
       "id": "science11-30",
-      "text": "【図】月が満月の翌日も同じ時刻には少し東寄りに見える主な理由を、地球と月の動きから選びなさい。",
+      "text": "月が満月の翌日、前日と同じ時刻には少し東寄りに見えるのはなぜですか。",
       "options": [
         "月が地球のまわりを公転しているため、同じ時刻の位置が東寄りになるから",
         "月面の海が少しずつ移動するから",
@@ -513,11 +513,12 @@ window.SCIENCE11_UNIT={
       "answer": 0,
       "explanation": "月の公転により、同じ時刻の月の位置は毎日少しずつ東へずれて見えます。",
       "memory": "太陽・地球・月の位置関係から考えよう",
-      "figure": "moon-times",
+      "figure": "",
       "level": "advanced",
       "source": "予習シリーズ 理科 第11回「月」 提供教材",
       "wrongReasons": []
     }
-  ]
+  ],
+  "auditNote": "教科書原本再確認前：登録済み問題文・図との整合性を改善（新知識や統計の追加なし）"
 };
 })();
