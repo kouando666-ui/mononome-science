@@ -32,8 +32,11 @@ const science11Id="science-g4-11";
 function addScience11(catalog){
  const unit=window.SCIENCE11_UNIT;
  if(!unit||!Array.isArray(unit.questions)||unit.questions.length!==30||!Array.isArray(catalog?.units))return null;
- if(catalog.units.some(x=>x.id===science11Id))return null;
- return {...catalog,units:[...catalog.units,JSON.parse(JSON.stringify(unit))],revision:Math.max(Date.now(),Number(catalog.revision||0)+1)};
+ const old=catalog.units.find(x=>x.id===science11Id);
+ if(old&&Number(old.contentVersion||0)>=Number(unit.contentVersion||0))return null;
+ const revised={...(old||{}),...copyData(unit),updatedAt:Date.now()};
+ return {...catalog,units:old?catalog.units.map(x=>x.id===science11Id?revised:x):[...catalog.units,revised],
+  revision:Math.max(Date.now(),Number(catalog.revision||0)+1)};
 }
 function seedScience11Local(){
  const next=addScience11(state);
@@ -44,11 +47,31 @@ const science14Id="science-g4-14";
 function addScience14(catalog){
  const unit=window.SCIENCE14_UNIT;
  if(!unit||!Array.isArray(unit.questions)||unit.questions.length!==40||!Array.isArray(catalog?.units))return null;
- if(catalog.units.some(x=>x.id===science14Id))return null;
- return {...catalog,units:[...catalog.units,JSON.parse(JSON.stringify(unit))],revision:Math.max(Date.now(),Number(catalog.revision||0)+1)};
+ const old=catalog.units.find(x=>x.id===science14Id);
+ if(old&&Number(old.contentVersion||0)>=Number(unit.contentVersion||0))return null;
+ const revised={...(old||{}),...copyData(unit),updatedAt:Date.now()};
+ return {...catalog,units:old?catalog.units.map(x=>x.id===science14Id?revised:x):[...catalog.units,revised],
+  revision:Math.max(Date.now(),Number(catalog.revision||0)+1)};
 }
 function seedScience14Local(){
  const next=addScience14(state);
+ if(!next)return false;
+ state=next;saveLocal();return true;
+}
+// 第13回「物の燃え方」は元々初期データとして読み込まれているため、
+// 既存の original-1 ～ original-30 のIDを維持して設問表現だけを更新する。
+function upgradeScience13(catalog){
+ if(!Array.isArray(catalog?.units)||!Array.isArray(window.QUESTIONS)||window.QUESTIONS.length!==30)return null;
+ const old=catalog.units.find(x=>x.id===unit0);
+ if(old&&Number(old.contentVersion||0)>=2)return null;
+ const mapped=window.QUESTIONS.map((q,i)=>({id:"original-"+(i+1),text:q[0],options:q[1],answer:q[2],explanation:q[3],memory:q[4],figure:q[5],advanced:!!q[6],source:q[7],wrongReasons:q[8]}));
+ const updated=old?{...old,questions:mapped,contentVersion:2,updatedAt:Date.now()}
+  :{id:unit0,subject:"science",title:"第13回 物の燃え方",grade:"小4",description:"空気と燃焼・炎のつくり",questions:mapped,contentVersion:2,updatedAt:Date.now()};
+ return {...catalog,units:old?catalog.units.map(x=>x.id===unit0?updated:x):[...catalog.units,updated],
+  revision:Math.max(Date.now(),Number(catalog.revision||0)+1)};
+}
+function seedScience13Local(){
+ const next=upgradeScience13(state);
  if(!next)return false;
  state=next;saveLocal();return true;
 }
@@ -349,7 +372,7 @@ function mergeCatalog(online,offline){
  const units=new Map((online.units||[]).map(u=>[u.id,u]));
  for(const local of offline.units||[]){
   const remote=units.get(local.id);
-  const protectedUnit=[science12Id,social13Id,social14Id].includes(local.id);
+  const protectedUnit=[science11Id,science12Id,unit0,science14Id,social13Id,social14Id].includes(local.id);
   const localVersion=Number(local.contentVersion||0),remoteVersion=Number(remote?.contentVersion||0);
   if(!remote||(protectedUnit&&localVersion>remoteVersion)||
     (!protectedUnit||localVersion>=remoteVersion)&&Number(local.updatedAt||0)>Number(remote.updatedAt||0))
@@ -631,6 +654,19 @@ async function seedScience11Cloud(){
  });
  if(updated&&Array.isArray(updated.units)){state=mergeCatalog(updated,state);saveLocal();}
 }
+async function seedScience13Cloud(){
+ if(!cloud||!uid)return;
+ const updated=await fs.runTransaction(fs.getFirestore(),async tx=>{
+  const ref=fs.doc(fs.getFirestore(),"families",uid),snap=await tx.get(ref);
+  const catalog=snap.data()?.catalogV2;
+  const existing=catalog&&Array.isArray(catalog.units)?catalog:state;
+  const next=upgradeScience13(existing);
+  if(!next)return existing;
+  tx.set(ref,{catalogV2:next},{merge:true});
+  return next;
+ });
+ if(updated&&Array.isArray(updated.units)){state=mergeCatalog(updated,state);saveLocal();}
+}
 async function seedScience14Cloud(){
  if(!cloud||!uid)return;
  const updated=await fs.runTransaction(fs.getFirestore(),async tx=>{
@@ -672,7 +708,7 @@ async function seedSocial14Cloud(){
  if(updated&&Array.isArray(updated.units)){state=mergeCatalog(updated,state);saveLocal();}
 }
 async function initialize(){
- if(!window.FIREBASE_CONFIG){seedScience12Local();seedScience11Local();seedScience14Local();seedSocial13Local();seedSocial14Local();status.textContent="この端末に保存中（復習も端末に保存）";draw();return}
+ if(!window.FIREBASE_CONFIG){seedScience12Local();seedScience11Local();seedScience13Local();seedScience14Local();seedSocial13Local();seedSocial14Local();status.textContent="この端末に保存中（復習も端末に保存）";draw();return}
  try{
   const app=await import("https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js"),
     auth=await import("https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js"),
@@ -692,6 +728,7 @@ async function initialize(){
      await seedSocial14Cloud();
      await seedSocial13Cloud();
      await seedScience14Cloud();
+     await seedScience13Cloud();
      await seedScience11Cloud();
      await seedScience12Cloud();
      await reviewRefresh();
@@ -702,7 +739,7 @@ async function initialize(){
    }else{
     reviewQueue=parseJSON(reviewQueueKey(),[]);
     reviewData=review.normalize(parseJSON(reviewKey(),review.migrate(state)));
-    seedScience12Local();seedScience11Local();seedScience14Local();seedSocial13Local();seedSocial14Local();status.textContent="Firebase利用可能・未ログイン";
+    seedScience12Local();seedScience11Local();seedScience13Local();seedScience14Local();seedSocial13Local();seedSocial14Local();status.textContent="Firebase利用可能・未ログイン";
    }
    draw();
   });
