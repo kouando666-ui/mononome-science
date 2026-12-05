@@ -123,7 +123,7 @@ function seedSocial14Local(){
  return true;
 }
 let page="home",subject="science",unitId=unit0,editId=null,draft=null,idx=0,quiz=[],selection=null,answered=false,mode="all",threshold=1,sessionWrong=[];
-let au=null,fs=null,uid=null,cloud=false,busy=false,sessionCounted=false,arrivalSkipped=false,selectedVehicle="e233",selectedStamp=0,selectedKansaiStop=0,arrivalKansaiId="kobe",previewKansaiId="kobe";
+let au=null,fs=null,uid=null,cloud=false,busy=false,sessionCounted=false,stageRewardOutcome="",arrivalSkipped=false,selectedVehicle="e233",selectedStamp=0,selectedKansaiStop=0,arrivalKansaiId="kobe",previewKansaiId="kobe";
 let reviewLimit=10,reviewOriginal=0,reviewRetried=false,reviewWrong=[],reviewSessionId="",reviewCorrect=0,reviewAnswered=0,reviewReturn="autoReview";
 let studySessionId="",studySessionCorrect=0,studySessionCount=0,studySessionUnit="",studySessionKind="all";
 const trains=window.TRAIN_REWARDS,stamps=window.STATION_STAMPS;
@@ -141,6 +141,45 @@ const stations=[
 {name:"新大阪",pref:"大阪府",line:"東海道新幹線",info:"東海道編のゴール！"}
 ];
 const reward=()=>state.rewards||(state.rewards={completedTests:0});
+// 同じステージで電車旅に進めるのは、日本時間で1日5回まで。
+// 問題の解答と学習履歴には制限をかけない。新ルール以前の獲得分は維持する。
+const DAILY_STAGE_REWARD_LIMIT=5;
+const dayJST=at=>new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Tokyo",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(at));
+function rewardEventsOf(r){
+ return Array.isArray(r?.completionEvents)?r.completionEvents.filter(e=>
+  e&&typeof e.id==="string"&&e.id&&typeof e.unitId==="string"&&e.unitId&&
+  typeof e.day==="string"&&e.day&&Number.isFinite(Number(e.at))):[];
+}
+function eligibleStageEventIds(events){
+ const unique=new Map();
+ for(const e of events){if(!unique.has(e.id))unique.set(e.id,e)}
+ const ordered=[...unique.values()].sort((a,b)=>Number(a.at)-Number(b.at)||a.id.localeCompare(b.id));
+ const byDayStage=new Map(),allowed=new Set();
+ for(const e of ordered){
+  const k=e.day+"|"+e.unitId,n=byDayStage.get(k)||0;
+  if(n<DAILY_STAGE_REWARD_LIMIT){allowed.add(e.id);byDayStage.set(k,n+1)}
+ }
+ return allowed;
+}
+function stageCompletionsToday(unit,at=Date.now()){
+ const today=dayJST(at);
+ return rewardEventsOf(reward()).filter(e=>e.unitId===unit&&e.day===today).length;
+}
+function normalizeStageRewards(r){
+ const events=rewardEventsOf(r),known=new Set(events.map(e=>e.id));
+ const oldIds=[...new Set(r.completionIds||[])].filter(id=>!known.has(id));
+ const eligible=eligibleStageEventIds(events);
+ const baseline=Math.max(0,Number(r.completedTests||0)-(r.completionIds||[]).length);
+ const ids=[...oldIds,...eligible];
+ return {...r,completionEvents:events,completionIds:ids,completedTests:baseline+ids.length};
+}
+function appendStageReward(unit,at=Date.now(),id=makeId()){
+ const r=reward(),entry={id,unitId:unit,at,day:dayJST(at)};
+ const events=rewardEventsOf(r);
+ if(!events.some(e=>e.id===id))events.push(entry);
+ Object.assign(r,normalizeStageRewards({...r,completionEvents:events}));
+ return (r.completionIds||[]).includes(id);
+}
 // 紙の計算クラブ：１枚を１回として記録し、５回ごとに電車旅の完走１回分とする。
 const calculationLog=()=>state.calculationClub||(state.calculationClub={entries:[],deletedIds:[]});
 const calcEntries=()=>{
@@ -327,12 +366,20 @@ function mergeCalculationClub(online={},offline={}){
   deletedIds};
 }
 function mergeRewards(online={},offline={}){
- const ids=[...new Set([...(online.completionIds||[]),...(offline.completionIds||[])])];
- const baseline=Math.max(0,(Number(online.completedTests)||0)-(online.completionIds||[]).length,(Number(offline.completedTests)||0)-(offline.completionIds||[]).length);
+ const events=new Map();
+ for(const e of [...rewardEventsOf(online),...rewardEventsOf(offline)])if(!events.has(e.id))events.set(e.id,e);
+ const eventIds=new Set(events.keys());
+ const oldIds=[...new Set([...(online.completionIds||[]),...(offline.completionIds||[])])].filter(id=>!eventIds.has(id));
+ const baseline=Math.max(0,
+  (Number(online.completedTests)||0)-(online.completionIds||[]).length,
+  (Number(offline.completedTests)||0)-(offline.completionIds||[]).length);
+ const eligible=eligibleStageEventIds([...events.values()]);
+ const ids=[...oldIds,...eligible];
  const a=online.kansai||{},b=offline.kansai||{};
  const routeProgress={...a.progress};
  for(const [route,n] of Object.entries(b.progress||{}))routeProgress[route]=Math.max(Number(routeProgress[route])||0,Number(n)||0);
- const merged={...online,...offline,completedTests:baseline+ids.length,completionIds:ids};
+ const merged={...online,...offline,completionEvents:[...events.values()],
+  completedTests:baseline+ids.length,completionIds:ids};
  if(online.kansai||offline.kansai)merged.kansai={...a,...b,selected:b.selected||a.selected||"kobe",progress:routeProgress};
  else delete merged.kansai;
  return merged;
@@ -597,7 +644,7 @@ trains.scene(shown,!arrivalSkipped)+(arrivalSkipped?'<p class="right">🚉 到�
 button("📮 新しい駅スタンプを見る","stampReward")+button("🚅 車両図鑑を見る","trains","alt")+button("旅の記録を見る","journey","alt")+button("ホームへ","home","alt")+'</div>'}
 else if(page==="units"){const list=orderedSubjectUnits(state,subject);h='<div class="panel">'+back()+'<h2>'+escape(subjects[subject])+'</h2><p class="muted">↑ ↓ で単元の順番を変更できます。</p>'+list.map((x,i)=>'<div class="unit-order-row"><button class="tile" data-unit="'+escape(x.id)+'">'+escape(x.title)+'<div class="muted">'+escape(x.grade)+' ／ '+x.questions.length+'問</div></button><div class="unit-order-actions"><button class="unit-order-button" data-move-unit="'+escape(x.id)+'" data-move-direction="-1" aria-label="'+escape(x.title)+'を上へ移動" '+(i===0?"disabled":"")+'>↑</button><button class="unit-order-button" data-move-unit="'+escape(x.id)+'" data-move-direction="1" aria-label="'+escape(x.title)+'を下へ移動" '+(i===list.length-1?"disabled":"")+'>↓</button></div></div>').join("")+button("＋ 新しい単元","newunit","alt")+'</div>'}
 else if(page==="unit"){h='<div class="panel">'+back("units")+'<h2>'+escape(u.title)+'</h2><p class="muted">'+escape(u.grade)+'　'+Q.length+'問 ／ 進捗 '+p.position+'問</p>'+button("▶ テストを始める（問題数を選択）","testsetup")+button("↻ 間違えた問題の復習","review","alt")+button("▥ 学習記録","stats","alt")+button("✎ 問題を編集する","questions","alt")+'</div>'}
-else if(page==="testsetup"){const prio=testPrioritySummary(Q,p);h='<div class="panel">'+back("unit")+'<h2>📝 テストの問題数を選ぼう</h2><p class="muted">'+escape(u.title)+' ／ 登録済み '+Q.length+'問</p><p>🆕 未回答：<strong>'+prio.untouched+'問</strong>　🔁 間違えたことがある：<strong>'+prio.wrong+'問</strong></p><div class="grid">'+[10,20,30,40].filter(count=>count<=Q.length||count<=30).map(count=>'<button class="tile" data-test-length="'+count+'" '+(Q.length<count?'disabled':'')+'>'+count+'問<span class="muted" style="display:block;margin-top:8px">'+(Q.length<count?'問題が足りません':count===10?'新しい問題7＋復習3':'未回答・間違いを優先')+'</span></button>').join('')+'</div><p class="muted">10問テストは未回答7問＋復習3問（不足分はもう一方で補充）。復習は前回の間違いを優先します。20・30・40問テストは未回答・間違いを優先します。いずれも問題の重複はありません。</p><p class="muted">最後まで解くと、電車旅のテスト完走が1回増えます。</p>'+(Q.length<10?'<p class="wrong">この単元はまだ10問未満です。10問以上登録するとテストできます。</p>':'')+'</div>'}
+else if(page==="testsetup"){const prio=testPrioritySummary(Q,p);h='<div class="panel">'+back("unit")+'<h2>📝 テストの問題数を選ぼう</h2><p class="muted">'+escape(u.title)+' ／ 登録済み '+Q.length+'問</p><p>🆕 未回答：<strong>'+prio.untouched+'問</strong>　🔁 間違えたことがある：<strong>'+prio.wrong+'問</strong></p><div class="grid">'+[10,20,30,40].filter(count=>count<=Q.length||count<=30).map(count=>'<button class="tile" data-test-length="'+count+'" '+(Q.length<count?'disabled':'')+'>'+count+'問<span class="muted" style="display:block;margin-top:8px">'+(Q.length<count?'問題が足りません':count===10?'新しい問題7＋復習3':'未回答・間違いを優先')+'</span></button>').join('')+'</div><p class="muted">10問テストは未回答7問＋復習3問（不足分はもう一方で補充）。復習は前回の間違いを優先します。20・30・40問テストは未回答・間違いを優先します。いずれも問題の重複はありません。</p><p class="muted">最後まで解くと、同じステージは1日5回まで電車旅に加算されます。6回目以降も学習記録は残ります。</p>'+(Q.length<10?'<p class="wrong">この単元はまだ10問未満です。10問以上登録するとテストできます。</p>':'')+'</div>'}
 else if(page==="questions"){h='<div class="panel">'+back("unit")+'<h2>'+escape(u.title)+'：問題一覧</h2>'+Q.map((q,i)=>'<div class="item"><span class="questions-difficulty">'+difficultyTag(q,i,u.subject)+'</span><strong>No.'+(i+1)+'</strong> '+escape(q.text)+'<button class="btn alt inline" data-edit="'+escape(q.id)+'">編集</button></div>').join("")+button("＋ 問題を追加","newquestion")+'</div>'}
 else if(page==="manage"){h='<div class="panel">'+back()+'<h2>⚙ 問題管理</h2><div class="grid">'+Object.entries(subjects).filter(([key])=>key!=="calculation").map(([key,label])=>'<button class="tile" data-manage="'+key+'">'+label+'</button>').join("")+'</div>'+button("🧮 計算クラブの記録を見る","calculation","alt")+button("学習・復習データをバックアップ","backup","alt")+button("すべての学習履歴を初期化","resetprogress","danger")+'<p class="muted">科目・単元・問題・電車旅は残し、新旧アプリの回答回数・間違い回数・学習進捗・自動復習予定を初期化します。操作前にJSONバックアップを保存してください。</p></div>'}
 else if(page==="manageunits"){h='<div class="panel">'+back("manage")+'<h2>'+escape(subjects[subject])+' の管理</h2>'+state.units.filter(x=>x.subject===subject).map(x=>'<div class="item"><strong>'+escape(x.title)+'</strong><div class="row"><button class="btn inline alt" data-unit-edit="'+escape(x.id)+'">単元編集</button><button class="btn inline" data-unit-questions="'+escape(x.id)+'">問題一覧</button></div></div>').join("")+button("＋ 単元を追加","newunit")+'</div>'}
@@ -607,10 +654,10 @@ else if(page==="review"){const arr=Q.map((_,i)=>i).filter(i=>(p.mistakes[i]||0)>
 else if(page==="stats"){h='<div class="panel">'+back("unit")+'<h2>学習記録</h2><p>累計回答：'+Object.values(p.attempts).reduce((a,b)=>a+b,0)+'回</p>'+Q.map((q,i)=>'<div class="item">No.'+(i+1)+'　'+escape(q.text)+'<div class="muted">回答 '+(p.attempts[i]||0)+'回 / 間違い '+(p.mistakes[i]||0)+'回</div></div>').join("")+'</div>'}
 else if(page==="studyHistory"){const rows=studySessions().slice(0,20);h='<div class="panel"><h2>📅 学習の記録（直近20回）</h2>'+back()+ (rows.length?'<div class="study-history-table"><div class="study-history-row study-history-label"><span>学習日</span><span>科目</span><span>単元</span><span>正解数</span></div>'+rows.map(displayStudyRecord).join("")+'</div>':'<p class="muted">記録はまだありません。</p>')+'</div>'}
 else if(page==="quiz"){if(idx>=quiz.length){page=mode==="auto"?"autoDone":"finish";return draw()}const item=quiz[idx],qu=mode==="auto"?state.units.find(x=>x.id===item.unitId):u;const questions=qu?.questions||[];const n=mode==="auto"?questions.findIndex(q=>q.id===item.questionId):item,q=questions[n];if(!q){idx++;return draw()}h='<div class="panel">'+back(mode==="auto"?"autoReview":"unit")+'<div class="quiz-question-top"><p class="muted">'+(idx+1)+' / '+quiz.length+'問　'+(mode==="auto"?escape(subjectNames[qu.subject])+'・'+escape(qu.title)+' ／ ':'')+'No.'+(n+1)+'</p>'+'<span class="quiz-right-labels">'+difficultyTag(q,n,qu.subject)+attemptLabel(state.progress[qu.id],n,answered)+'</span></div><h2>'+escape(q.text)+'</h2>'+questionSourceTable(q)+(q.figure&&/^[a-z0-9-]+$/i.test(q.figure)?'<img class="figure" src="assets/quiz-'+q.figure+'.svg" alt="オリジナル実験図">':"")+q.options.map((o,i)=>'<button class="opt '+(selection===i?"chosen":"")+'" data-choice="'+i+'" '+(answered?"disabled":"")+'> '+("ABCD"[i])+'. '+escape(o)+'</button>').join("")+(answered?'<p class="'+(selection===Number(q.answer)?"right":"wrong")+'"><strong>'+(selection===Number(q.answer)?"正解！":"不正解。正解は "+("ABCD"[q.answer]))+'</strong></p><p>'+escape(q.explanation)+'</p><p><strong>覚え方：</strong>'+escape(q.memory||"")+'</p>'+(q.figure&&/^[a-z0-9-]+$/i.test(q.figure)?'<details><summary>解説図をもう一度見る</summary><img class="figure" src="'+((q.figure.startsWith("sound-")||q.figure.startsWith("gas12-"))?"assets/quiz-"+q.figure+".svg":"assets/"+q.figure+".webp")+'" alt="実験図"></details>':"")+button("次の問題","next"):button("答え合わせ","check"))+'</div>'}
-else if(page==="finish"){h='<div class="panel">'+back("unit")+'<h2>🎉 おつかれさま！</h2><p>今回間違えた問題：'+sessionWrong.length+'問</p>'+(sessionWrong.length?button("今回間違えた問題だけ復習","sessionreview","alt"):'<p class="right">全問正解です！</p>')+'</div>'}
+else if(page==="finish"){h='<div class="panel">'+back("unit")+'<h2>🎉 おつかれさま！</h2><p>今回間違えた問題：'+sessionWrong.length+'問</p>'+(stageRewardOutcome==="limit"?'<p class="muted">🚉 このステージは今日の5回分を達成済み！ 6回目以降は電車旅に加算されません。学習記録は保存されました。</p>':stageRewardOutcome==="credited"?'<p class="muted">🚆 電車旅の完走に1回加算されました。（このステージは今日'+stageCompletionsToday(unitId)+'/5回分）</p>':'')+(sessionWrong.length?button("今回間違えた問題だけ復習","sessionreview","alt"):'<p class="right">全問正解です！</p>')+'</div>'}
 else if(page==="login"){h='<div class="panel">'+back()+'<h2>☁ 家族アカウント</h2><p class="muted">従来アプリと同じメールアドレス・パスワードです。</p><label>メール<input id="email" type="email"></label><label>パスワード<input id="password" type="password"></label>'+button("ログイン","signin")+button("ログアウト","signout","alt")+'</div>'}
 el.innerHTML=h;el.querySelectorAll("[data-review-limit]").forEach(b=>b.onclick=()=>{reviewLimit=Number(b.dataset.reviewLimit);draw()});el.querySelectorAll("[data-kstamp]").forEach(b=>b.onclick=()=>{const i=Number(b.dataset.kstamp);if(i<=kansaiAt(selectedKansai().id)){selectedKansaiStop=i;page="kansaiMemory";draw()}});el.querySelectorAll("[data-kroute]").forEach(b=>b.onclick=async()=>{const id=b.dataset.kroute;if(!kansai.routes.some(r=>r.id===id))return;previewKansaiId=id;if(kansaiOpen()){kansaiState().selected=id;await save()}page="kansai";draw()});el.querySelectorAll("[data-stamp]").forEach(b=>b.onclick=()=>{const i=Number(b.dataset.stamp);if(stampUnlocked(i)){selectedStamp=i;page="stampDetail";draw()}});el.querySelectorAll("[data-train]").forEach(b=>b.onclick=()=>{selectedVehicle=b.dataset.train;page="trainDetail";draw()});el.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>act(b.dataset.a));el.querySelectorAll("[data-subject]").forEach(b=>b.onclick=()=>{subject=b.dataset.subject;page=subject==="calculation"?"calculation":"units";draw()});el.querySelectorAll("[data-manage]").forEach(b=>b.onclick=()=>{subject=b.dataset.manage;page="manageunits";draw()});el.querySelectorAll("[data-unit]").forEach(b=>b.onclick=()=>{unitId=b.dataset.unit;page="unit";draw()});el.querySelectorAll("[data-move-unit]").forEach(b=>b.onclick=async()=>{if(moveSubjectUnit(subject,b.dataset.moveUnit,Number(b.dataset.moveDirection))){draw();await save();draw()}});el.querySelectorAll("[data-unit-questions]").forEach(b=>b.onclick=()=>{unitId=b.dataset.unitQuestions;page="questions";draw()});el.querySelectorAll("[data-unit-edit]").forEach(b=>b.onclick=()=>{editId=b.dataset.unitEdit;draft={...state.units.find(x=>x.id===editId)};page="editunit";draw()});el.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>{editId=b.dataset.edit;draft=JSON.parse(JSON.stringify(current().questions.find(x=>x.id===editId)));page="editquestion";draw()});el.querySelectorAll("[data-test-length]").forEach(b=>b.onclick=()=>act("startlength:"+b.dataset.testLength));el.querySelectorAll("[data-choice]").forEach(b=>b.onclick=()=>{if(!answered){selection=Number(b.dataset.choice);draw()}});if(document.getElementById("threshold"))document.getElementById("threshold").value=String(threshold),document.getElementById("threshold").onchange=e=>{threshold=Number(e.target.value);draw()}}
-function begin(arr,kind){if(!arr.length)return alert("対象の問題がありません");quiz=arr;idx=0;mode=kind;sessionCounted=false;arrivalSkipped=false;selection=null;answered=false;sessionWrong=[];studySessionId=makeId();studySessionCorrect=0;studySessionCount=kind==="auto"?reviewOriginal:arr.length;studySessionUnit=kind==="auto"?"":unitId;studySessionKind=kind;page="quiz";draw()}
+function begin(arr,kind){if(!arr.length)return alert("対象の問題がありません");quiz=arr;idx=0;mode=kind;sessionCounted=false;stageRewardOutcome="";arrivalSkipped=false;selection=null;answered=false;sessionWrong=[];studySessionId=makeId();studySessionCorrect=0;studySessionCount=kind==="auto"?reviewOriginal:arr.length;studySessionUnit=kind==="auto"?"":unitId;studySessionKind=kind;page="quiz";draw()}
 async function act(a){const u=current(),Q=u?.questions||[],p=u?prog():null;
 if(a==="legacy"){location.href="science-legacy.html";return}
 if(["home","units","unit","questions","manage","manageunits","review","stats","login","journey","testsetup","trains","stamps","stampReward","kansai","autoReview","reviewReport","studyHistory"].includes(a))page=a;
@@ -626,7 +673,7 @@ else if(a==="testsetup"){page="testsetup"}
 else if(a.startsWith("startlength:")){const count=Number(a.split(":")[1]);if(![10,20,30,40].includes(count)||Q.length<count)return alert("必要な問題数が登録されていません");begin(prioritizedTestIndices(Q,p,count),"all");return}
 else if(a==="startreview"){begin(Q.map((_,i)=>i).filter(i=>(p.mistakes[i]||0)>=threshold),"review");return}
 else if(a==="check"){if(selection===null)return alert("選択肢を選んでください");if(answered)return;const item=quiz[idx],qu=mode==="auto"?state.units.find(x=>x.id===item.unitId):u,questions=qu?.questions||[],n=mode==="auto"?questions.findIndex(x=>x.id===item.questionId):item,q=questions[n];if(!q)return alert("問題が見つかりません。");answered=true;const ok=selection===Number(q.answer),record=state.progress[qu.id]||(state.progress[qu.id]={attempts:{},mistakes:{},correct:{},position:0,history:[]});record.attempts[n]=(record.attempts[n]||0)+1;if(ok)record.correct[n]=(record.correct[n]||0)+1;else{record.mistakes[n]=(record.mistakes[n]||0)+1;if(mode==="auto"){if(!reviewRetried)reviewWrong.push(item)}else sessionWrong.push(n)}if(!reviewRetried||mode!=="auto"){if(ok)studySessionCorrect++}if(mode==="auto"&&!reviewRetried){reviewAnswered++;if(ok)reviewCorrect++}const reviewId=makeId();record.history.push({n,questionId:q.id,choice:selection,ok,date:new Date().toISOString(),reviewEventId:reviewId});if(mode==="all")record.position=Math.max(record.position,n+1);await reviewRecord({id:reviewId,type:"answer",unitId:qu.id,questionId:q.id,ok,kind:mode==="all"?"all":mode==="auto"?"auto":"manual"});await save()}
-else if(a==="next"){idx++;selection=null;answered=false;if(mode==="auto"){if(idx>=quiz.length){if(!reviewRetried&&reviewWrong.length){reviewRetried=true;quiz.push(...reviewWrong)}else{recordStudyCompletion();await save();await reviewRecord({type:"complete",sessionId:reviewSessionId});page="autoDone"}}}else if(idx>=quiz.length){recordStudyCompletion();if(mode==="all"&&!sessionCounted){sessionCounted=true;reward().completedTests++;(reward().completionIds||(reward().completionIds=[])).push(makeId());let arriveKansai=false;if(journeysCompleted()>40){const k=kansaiState(),id=kansaiRoute(k.selected).id;const max=(kansaiRoute(id).stops.length-1)*5;const before=kansaiTests(id);if(before<max){k.progress[id]=before+1;if(k.progress[id]%5===0){arriveKansai=true;arrivalKansaiId=id}}}await save();page=arriveKansai?"kansaiArrival":reward().completedTests%5===0&&reward().completedTests<=40?"reward":"finish"}else{await save();page="finish"}}else page="quiz"}
+else if(a==="next"){idx++;selection=null;answered=false;if(mode==="auto"){if(idx>=quiz.length){if(!reviewRetried&&reviewWrong.length){reviewRetried=true;quiz.push(...reviewWrong)}else{recordStudyCompletion();await save();await reviewRecord({type:"complete",sessionId:reviewSessionId});page="autoDone"}}}else if(idx>=quiz.length){recordStudyCompletion();if(mode==="all"&&!sessionCounted){sessionCounted=true;const credited=appendStageReward(studySessionUnit,Date.now(),studySessionId);stageRewardOutcome=credited?"credited":"limit";let arriveKansai=false;if(credited&&journeysCompleted()>40){const k=kansaiState(),id=kansaiRoute(k.selected).id;const max=(kansaiRoute(id).stops.length-1)*5;const before=kansaiTests(id);if(before<max){k.progress[id]=before+1;if(k.progress[id]%5===0){arriveKansai=true;arrivalKansaiId=id}}}await save();page=arriveKansai?"kansaiArrival":credited&&reward().completedTests%5===0&&reward().completedTests<=40?"reward":"finish"}else{await save();page="finish"}}else page="quiz"}
 else if(a==="calcAdd"){
  const before=calcBonuses(),log=calculationLog();
  const willUnlock=journeysCompleted()+((calcEntries().length+1)%CALC_PER_TEST===0?1:0)>40;
