@@ -503,7 +503,7 @@ window.SCIENCE12_UNIT={
     },
     {
       "id": "science12-30",
-      "text": "【図】水に溶け、空気より重く、石灰水をにごらせる気体は？",
+      "text": "水に溶け、空気より重く、石灰水をにごらせる気体は？",
       "options": [
         "二酸化炭素",
         "酸素",
@@ -514,7 +514,7 @@ window.SCIENCE12_UNIT={
       "explanation": "石灰水を白くにごらせ、空気より重く、水に少し溶けるのは二酸化炭素です。この3つの性質をまとめて覚えましょう。",
       "memory": "集め方と実験の結果をセットで覚えよう",
       "level": "standard",
-      "figure": "gas12-properties",
+      "figure": "",
       "source": "予習シリーズ 理科 第12回『いろいろな気体』 p.92（提供教材）",
       "wrongReasons": []
     },
